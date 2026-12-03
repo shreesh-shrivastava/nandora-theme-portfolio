@@ -1,0 +1,17 @@
+{
+  "type": "custom.reels",
+  "name": "Reels (all pages)",
+  "sections": {
+    "reels_hub": {
+      "type": "reels-hub",
+      "settings": {
+        "viewer_title": "Nandora reels",
+        "show_bubble": true,
+        "bubble_side": "left"
+      },
+      "blocks": {},
+      "block_order": []
+    }
+  },
+  "order": ["reels_hub"]
+}

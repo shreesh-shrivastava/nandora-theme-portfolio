@@ -1,0 +1,40 @@
+{%- comment -%}
+  Outputs the URL of one MP4 version of a Shopify video, picked by size so phones
+  don't download more than they need.
+  Accepts:
+  - video: {Object} a video setting value
+  - max: {Number} largest short side wanted in px (e.g. 480 for small previews, 1080 for full screen)
+{%- endcomment -%}
+{%- liquid
+  assign pick = ''
+  assign pick_s = 0
+  assign small = ''
+  assign small_s = 99999
+  assign any = ''
+  for s in video.sources
+    if any == ''
+      assign any = s.url
+    endif
+    if s.format == 'mp4'
+      assign short = s.width | default: 0
+      if s.height < short
+        assign short = s.height
+      endif
+      if short <= max and short > pick_s
+        assign pick = s.url
+        assign pick_s = short
+      endif
+      if short < small_s
+        assign small = s.url
+        assign small_s = short
+      endif
+    endif
+  endfor
+  if pick == ''
+    assign pick = small
+  endif
+  if pick == ''
+    assign pick = any
+  endif
+  echo pick
+-%}
