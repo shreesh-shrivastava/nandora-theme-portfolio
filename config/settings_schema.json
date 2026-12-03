@@ -1,0 +1,102 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Nandora",
+    "theme_version": "2.0.0",
+    "theme_author": "Nandora",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/"
+  },
+  {
+    "name": "Colours",
+    "settings": [
+      { "type": "header", "content": "Backgrounds" },
+      { "type": "color", "id": "color_bg", "label": "Page background", "default": "#F6EEE4" },
+      { "type": "color", "id": "color_surface", "label": "Cards & buttons background", "default": "#FFF8F5" },
+      { "type": "color", "id": "color_blush", "label": "Peach sections", "default": "#F6DDD3" },
+      { "type": "color", "id": "color_petal", "label": "Deeper peach (image placeholders, panels)", "default": "#F0D2C6" },
+      { "type": "header", "content": "Text & accents" },
+      { "type": "color", "id": "color_text", "label": "Text", "default": "#3B2826" },
+      { "type": "color", "id": "color_muted", "label": "Secondary text", "default": "#76605C" },
+      { "type": "color", "id": "color_accent", "label": "Rosewood accent (buttons, links)", "default": "#934B4A" },
+      { "type": "color", "id": "color_accent_text", "label": "Text on accent", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_sale", "label": "Sale price", "default": "#B23A48" }
+    ]
+  },
+  {
+    "name": "Logo & favicon",
+    "settings": [
+      { "type": "paragraph", "content": "The Nandora logo is built into the theme. Upload images here only to replace it." },
+      { "type": "image_picker", "id": "logo", "label": "Header logo (wide)", "info": "Transparent PNG, logo mark + name side by side" },
+      { "type": "range", "id": "logo_height", "label": "Header logo height", "min": 20, "max": 40, "step": 2, "unit": "px", "default": 28 },
+      { "type": "image_picker", "id": "logo_full", "label": "Full logo (footer & story)", "info": "Transparent PNG" },
+      { "type": "image_picker", "id": "favicon", "label": "Favicon", "info": "Square image, at least 64 × 64px" }
+    ]
+  },
+  {
+    "name": "Botanical decorations",
+    "settings": [
+      { "type": "checkbox", "id": "show_stems", "label": "Show hanging flower stems", "default": true },
+      { "type": "checkbox", "id": "animate_stems", "label": "Gently sway the stems", "info": "Automatically turned off for visitors who reduce motion on their phone", "default": true },
+      { "type": "checkbox", "id": "reveal_on_scroll", "label": "Fade sections in while scrolling", "default": true }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "select", "id": "card_ratio", "label": "Image shape",
+        "options": [
+          { "value": "0.75", "label": "Portrait 3:4 (recommended)" },
+          { "value": "0.6667", "label": "Tall portrait 2:3" },
+          { "value": "0.8", "label": "Portrait 4:5" },
+          { "value": "1", "label": "Square" }
+        ],
+        "default": "0.75"
+      },
+      { "type": "range", "id": "card_images", "label": "Swipeable images per card", "min": 1, "max": 5, "step": 1, "default": 3 },
+      { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist hearts", "default": true },
+      { "type": "checkbox", "id": "show_quick_add", "label": "Show quick add (+) button", "default": true },
+      { "type": "checkbox", "id": "show_swatches", "label": "Show colour swatches", "info": "See the setup guide: link colours with tags like family:tie-up-shirt and swatch:#8FA37A", "default": true }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select", "id": "cart_type", "label": "When something is added to the bag",
+        "options": [
+          { "value": "drawer", "label": "Open the bag drawer" },
+          { "value": "page", "label": "Go to the bag page" }
+        ],
+        "default": "drawer"
+      },
+      { "type": "text", "id": "cart_note_text", "label": "Small note under checkout button", "default": "Secure checkout · UPI, cards & net banking" }
+    ]
+  },
+  {
+    "name": "Contact & social",
+    "settings": [
+      { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number", "info": "Country code + number, digits only", "default": "919549645558" },
+      { "type": "url", "id": "whatsapp_catalogue", "label": "WhatsApp catalogue link" },
+      { "type": "checkbox", "id": "show_whatsapp_button", "label": "Show floating WhatsApp button", "default": true },
+      { "type": "url", "id": "instagram_url", "label": "Instagram" },
+      { "type": "text", "id": "instagram_handle", "label": "Instagram handle", "default": "nandoraofficial" },
+      { "type": "url", "id": "facebook_url", "label": "Facebook" },
+      { "type": "url", "id": "youtube_url", "label": "YouTube" },
+      { "type": "url", "id": "pinterest_url", "label": "Pinterest" }
+    ]
+  },
+  {
+    "name": "Prices",
+    "settings": [
+      { "type": "checkbox", "id": "currency_code_enabled", "label": "Show currency code (e.g. ₹999 INR)", "default": false }
+    ]
+  },
+  {
+    "name": "Share image",
+    "settings": [
+      { "type": "image_picker", "id": "share_image", "label": "Image shown when links are shared", "info": "WhatsApp/Instagram link previews. 1200 × 628px recommended." }
+    ]
+  }
+]

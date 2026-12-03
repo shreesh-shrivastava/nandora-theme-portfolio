@@ -1,0 +1,13 @@
+{%- comment -%}
+  Decorative hanging/rising stem.
+  - type: 'hang' (default) or 'rise'
+  - class: extra classes (position helpers)
+  - style: inline position/size, e.g. 'top:0;right:-10px;width:80px'
+{%- endcomment -%}
+{%- if settings.show_stems -%}
+  {%- if type == 'rise' -%}
+    <div class="stem stem--rise {{ class }}" style="{{ style }}" aria-hidden="true"><svg viewBox="0 0 100 250" focusable="false"><use href="#stemRise"/></svg></div>
+  {%- else -%}
+    <div class="stem {{ class }}" style="{{ style }}" aria-hidden="true"><svg viewBox="0 0 120 270" focusable="false"><use href="#stemHang"/></svg></div>
+  {%- endif -%}
+{%- endif -%}

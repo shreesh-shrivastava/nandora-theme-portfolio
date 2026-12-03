@@ -1,0 +1,112 @@
+{%- comment -%}
+  Shop by mood — one stacked-card swiper per mood.
+  Each card is a product photo (arch shape). Swipe right = next, swipe left = previous.
+  Loops, and auto-advances while on screen. Tapping the front card opens the product.
+  Products come from the block's collection, or from the collection its link points to,
+  otherwise from all products (shuffled per row so each row looks different).
+{%- endcomment -%}
+<section class="moods moods--swipers reveal" id="{{ section.id }}">
+  {% render 'stem', style: 'top:-14px;left:-18px;width:58px', class: 'stem--delay' %}
+  <div class="sec-head sec-head--center">
+    {%- if section.settings.kicker != blank -%}<p class="kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+    <h2 class="h2">{% render 'heading', text: section.settings.heading %}</h2>
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign c = block.settings.collection
+      assign link = block.settings.link
+      if c == blank and link != blank
+        assign link_parts = link | split: '/collections/'
+        if link_parts.size > 1
+          assign link_handle = link_parts.last | split: '?' | first | split: '/' | first
+          assign c = collections[link_handle]
+        endif
+      endif
+      assign shuffle = false
+      if c != blank and c.products_count > 0
+        assign cards = c.products
+        assign href = c.url
+      else
+        assign cards = collections.all.products
+        assign href = routes.all_products_collection_url
+        assign shuffle = true
+      endif
+      if link != blank
+        assign href = link
+      endif
+      assign label = block.settings.label
+      if label == blank and c != blank
+        assign label = c.title
+      endif
+    -%}
+    <div class="mood-row" {{ block.shopify_attributes }}>
+      <div class="mood-row__head">
+        <h3 class="mood-row__title">{{ label | escape }}</h3>
+        <a class="view-all" href="{{ href }}">{{ 'sections.featured_collection.view_all' | t }}</a>
+      </div>
+      <div class="stack" data-stack data-autoplay="{{ section.settings.autoplay_seconds | times: 1000 }}"{% if shuffle %} data-shuffle{% endif %} role="region" aria-roledescription="carousel" aria-label="{{ label | escape }}">
+        {%- assign card_count = 0 -%}
+        {%- for product in cards limit: section.settings.max_products -%}
+          {%- if product.featured_media -%}
+            {%- assign card_count = card_count | plus: 1 -%}
+            {%- assign card_alt = product.featured_media.alt | default: product.title -%}
+            <a class="stack__card" href="{{ product.url }}" data-stack-card aria-label="{{ product.title | escape }}" draggable="false">
+              {{
+                product.featured_media
+                | image_url: width: 900
+                | image_tag:
+                  widths: '450, 600, 750, 900',
+                  sizes: '(min-width: 750px) 360px, 72vw',
+                  loading: 'lazy',
+                  alt: card_alt,
+                  draggable: 'false'
+              }}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if card_count == 0 -%}
+          {%- for i in (1..3) -%}
+            <div class="stack__card" data-stack-card>{{ 'product-apparel-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}</div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "Shop by mood (swipers)",
+  "class": "section-mood-swipers",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small text", "default": "Shop by mood" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Put *asterisks* around words to make them italic", "default": "Where are you *off to?*" },
+    { "type": "range", "id": "autoplay_seconds", "label": "Auto-swipe every", "min": 0, "max": 6, "step": 0.5, "unit": "s", "default": 2.5, "info": "0 = only when swiped" },
+    { "type": "range", "id": "max_products", "label": "Photos per mood", "min": 3, "max": 20, "step": 1, "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "mood",
+      "name": "Mood",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "info": "Defaults to the collection's name" },
+        { "type": "collection", "id": "collection", "label": "Collection", "info": "Its product photos fill the swiper" },
+        { "type": "url", "id": "link", "label": "Or a link", "info": "A collection link also fills the swiper. Empty = all products, shuffled" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by mood (swipers)",
+      "blocks": [
+        { "type": "mood", "settings": { "label": "Coffee Date" } },
+        { "type": "mood", "settings": { "label": "Weekend Plans" } },
+        { "type": "mood", "settings": { "label": "Girls' Night" } },
+        { "type": "mood", "settings": { "label": "Just Because" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

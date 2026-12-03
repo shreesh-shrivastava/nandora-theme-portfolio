@@ -1,0 +1,9 @@
+{%- comment -%}
+  Renders heading text where *words between asterisks* become italic rosewood accents.
+  - text: string
+{%- endcomment -%}
+{%- assign heading_parts = text | escape | split: '*' -%}
+{%- for part in heading_parts -%}
+  {%- assign odd = forloop.index0 | modulo: 2 -%}
+  {%- if odd == 1 -%}<em>{{ part }}</em>{%- else -%}{{ part }}{%- endif -%}
+{%- endfor -%}

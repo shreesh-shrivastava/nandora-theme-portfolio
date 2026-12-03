@@ -1,0 +1,23 @@
+<section class="sec wishlist-page">
+  <div class="sec-head sec-head--center">
+    <p class="kicker">{% render 'sprig' %}{{ 'general.wishlist.kicker' | t }}</p>
+    <h1 class="h1">{% render 'heading', text: section.settings.heading %}</h1>
+  </div>
+  <div class="grid" data-wishlist-grid></div>
+  <div class="empty" data-wishlist-empty hidden>
+    {% render 'sprig' %}
+    <p>{{ 'general.wishlist.empty' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="pill pill--rose">{{ 'general.cart.continue' | t }}</a>
+  </div>
+  <noscript><p class="center">{{ 'general.wishlist.noscript' | t }}</p></noscript>
+</section>
+
+{% schema %}
+{
+  "name": "Wishlist",
+  "class": "section-wishlist",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your *wishlist*" }
+  ]
+}
+{% endschema %}

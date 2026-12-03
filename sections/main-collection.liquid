@@ -1,0 +1,129 @@
+{%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+<section class="sec collection">
+  <header class="collection__head">
+    {% render 'stem', style: 'top:-20px;right:-8px;width:62px', class: 'stem--slow' %}
+    <p class="kicker">{% render 'sprig' %}{{ 'products.facets.collection' | t }}</p>
+    <h1 class="h1">{{ collection.title | escape }}</h1>
+    {%- if section.settings.show_description and collection.description != blank -%}
+      <div class="collection__desc rte">{{ collection.description }}</div>
+    {%- endif -%}
+  </header>
+
+  {%- paginate collection.products by section.settings.products_per_page -%}
+    {%- liquid
+      assign active_count = 0
+      for filter in collection.filters
+        assign active_count = active_count | plus: filter.active_values.size
+        if filter.type == 'price_range'
+          if filter.min_value.value != nil
+            assign active_count = active_count | plus: 1
+          endif
+          if filter.max_value.value != nil
+            assign active_count = active_count | plus: 1
+          endif
+        endif
+      endfor
+    -%}
+    <form class="toolbar" id="CollectionFilters" method="get" action="{{ collection.url }}" data-filter-form>
+      {%- if section.settings.enable_filters and collection.filters != empty -%}
+        <button type="button" class="pill pill--line pill--small" data-open-dialog="FilterSheet">
+          {% render 'icon', name: 'filter' %} {{ 'products.facets.filter' | t }}{% if active_count > 0 %} ({{ active_count }}){% endif %}
+        </button>
+      {%- endif -%}
+      <label class="toolbar__sort">
+        <span class="vh">{{ 'products.facets.sort_by' | t }}</span>
+        <select name="sort_by" class="select" data-auto-submit>
+          {%- for option in collection.sort_options -%}
+            <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
+          {%- endfor -%}
+        </select>
+      </label>
+      <span class="toolbar__count">{{ 'products.facets.product_count' | t: count: collection.products_count }}</span>
+
+      {%- if section.settings.enable_filters and collection.filters != empty -%}
+        <dialog class="sheet" id="FilterSheet" aria-label="{{ 'products.facets.filter' | t }}">
+          <div class="sheet__handle" aria-hidden="true"></div>
+          <div class="sheet__head">
+            <h2 class="sheet__title">{{ 'products.facets.filter' | t }}</h2>
+            <button type="button" class="ibtn" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">{% render 'icon', name: 'close' %}</button>
+          </div>
+          <div class="sheet__body">
+            {%- for filter in collection.filters -%}
+              <fieldset class="filter">
+                <legend class="opt-label">{{ filter.label | escape }}</legend>
+                {%- if filter.type == 'price_range' -%}
+                  <div class="filter__price">
+                    <label><span class="vh">{{ 'products.facets.from' | t }}</span>
+                      <input class="input" type="number" inputmode="numeric" name="{{ filter.min_value.param_name }}" placeholder="₹0" min="0"
+                        {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency | remove: ',' }}"{% endif %}></label>
+                    <span>&ndash;</span>
+                    <label><span class="vh">{{ 'products.facets.to' | t }}</span>
+                      <input class="input" type="number" inputmode="numeric" name="{{ filter.max_value.param_name }}" placeholder="₹{{ filter.range_max | money_without_currency | remove: ',' }}" min="0"
+                        {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency | remove: ',' }}"{% endif %}></label>
+                  </div>
+                {%- else -%}
+                  <div class="filter__values">
+                    {%- for value in filter.values -%}
+                      {%- assign fid = 'F-' | append: filter.param_name | handle | append: '-' | append: forloop.index0 -%}
+                      <input class="size-input" type="checkbox" id="{{ fid }}" name="{{ value.param_name }}" value="{{ value.value | escape }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                      <label class="size" for="{{ fid }}">{{ value.label | escape }}</label>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </fieldset>
+            {%- endfor -%}
+          </div>
+          <div class="sheet__foot">
+            <a class="pill pill--line" href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}">{{ 'products.facets.clear_all' | t }}</a>
+            <button type="submit" class="pill pill--rose">{{ 'products.facets.apply' | t }}</button>
+          </div>
+        </dialog>
+      {%- endif -%}
+    </form>
+
+    {%- if active_count > 0 -%}
+      <div class="active-filters">
+        {%- for filter in collection.filters -%}
+          {%- for value in filter.active_values -%}
+            <a class="chip chip--small" href="{{ value.url_to_remove }}">{{ value.label | escape }} {% render 'icon', name: 'close' %}<span class="vh">{{ 'products.facets.remove' | t }}</span></a>
+          {%- endfor -%}
+        {%- endfor -%}
+        <a class="view-all" href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}">{{ 'products.facets.clear_all' | t }}</a>
+      </div>
+    {%- endif -%}
+
+    {%- if collection.products.size == 0 -%}
+      <div class="empty">
+        {% render 'sprig' %}
+        <p>{{ 'products.facets.no_results' | t }}</p>
+        <a class="pill pill--line" href="{{ collection.url }}">{{ 'products.facets.clear_all' | t }}</a>
+      </div>
+    {%- else -%}
+      <div class="grid">
+        {%- for product in collection.products -%}
+          {%- liquid
+            assign eager = false
+            if forloop.index <= 2
+              assign eager = true
+            endif
+          -%}
+          {% render 'product-card', product: product, eager: eager %}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</section>
+
+{% schema %}
+{
+  "name": "Collection products",
+  "class": "section-main-collection",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "checkbox", "id": "enable_filters", "label": "Enable filters", "info": "Set up filters with the free Shopify Search & Discovery app", "default": true }
+  ]
+}
+{% endschema %}

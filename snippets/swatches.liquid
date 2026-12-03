@@ -1,0 +1,75 @@
+{%- comment -%}
+  Colour swatches linking separate products of the same design.
+  Setup (per product, in Shopify admin → Products → Tags):
+    family:tie-up-shirt   ← same value on every colour of the design
+    swatch:#8FA37A        ← the dot colour for this product
+    colour:Sage green     ← optional name shown on the product page
+  Accepts:
+  - product: current product
+  - style: 'card' (small dots) or 'pdp' (large, with names)
+{%- endcomment -%}
+{%- liquid
+  assign family_tag = blank
+  for tag in product.tags
+    assign t7 = tag | slice: 0, 7 | downcase
+    if t7 == 'family:'
+      assign family_tag = tag
+    endif
+  endfor
+-%}
+{%- if settings.show_swatches and family_tag != blank -%}
+  {%- capture swatch_items -%}
+    {%- assign family_count = 0 -%}
+    {%- for p in collections.all.products -%}
+      {%- if p.tags contains family_tag -%}
+        {%- liquid
+          assign family_count = family_count | plus: 1
+          assign sw_color = '#E6CFC6'
+          assign sw_name = p.title
+          for tag in p.tags
+            assign t7 = tag | slice: 0, 7 | downcase
+            if t7 == 'swatch:'
+              assign sw_color = tag | slice: 7, 30 | strip
+            endif
+            assign t6 = tag | slice: 0, 6 | downcase
+            if t7 == 'colour:' or t6 == 'color:'
+              assign sw_name = tag | split: ':' | last | strip
+            endif
+          endfor
+          assign is_current = false
+          if p.id == product.id
+            assign is_current = true
+          endif
+        -%}
+        {%- if style == 'pdp' -%}
+          <a href="{{ p.url }}" class="pdp-swatch{% if is_current %} is-current{% endif %}"{% if is_current %} aria-current="true"{% endif %} data-swatch-name="{{ sw_name | escape }}">
+            <span class="pdp-swatch__dot" style="background: {{ sw_color | escape }}"></span>
+            <span class="pdp-swatch__label">{{ sw_name | escape | truncate: 12 }}</span>
+          </a>
+        {%- else -%}
+          <a href="{{ p.url }}" class="sw{% if is_current %} is-current{% endif %}" style="background: {{ sw_color | escape }}" aria-label="{{ sw_name | escape }}"></a>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if family_count > 1 -%}
+    {%- if style == 'pdp' -%}
+      {%- liquid
+        assign current_name = product.title
+        for tag in product.tags
+          assign t7 = tag | slice: 0, 7 | downcase
+          assign t6 = tag | slice: 0, 6 | downcase
+          if t7 == 'colour:' or t6 == 'color:'
+            assign current_name = tag | split: ':' | last | strip
+          endif
+        endfor
+      -%}
+      <div class="pdp-swatches">
+        <p class="opt-label">{{ 'products.product.colour' | t }} <b>{{ current_name | escape }}</b></p>
+        <div class="pdp-swatches__row">{{ swatch_items }}</div>
+      </div>
+    {%- else -%}
+      <div class="swatches">{{ swatch_items }}</div>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

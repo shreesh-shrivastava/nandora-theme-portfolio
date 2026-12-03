@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Shopify CLI
+.shopify/
+
+# Theme zips
+*.zip
+
+# Python
+__pycache__/

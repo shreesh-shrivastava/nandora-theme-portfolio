@@ -1,0 +1,75 @@
+<section class="sec cart-page">
+  <div class="sec-head sec-head--center">
+    <h1 class="h1">{{ 'general.cart.title' | t }}</h1>
+  </div>
+
+  {%- if cart.item_count == 0 -%}
+    <div class="empty">
+      {% render 'sprig' %}
+      <p>{{ 'general.cart.empty' | t }}</p>
+      <a href="{{ routes.all_products_collection_url }}" class="pill pill--rose">{{ 'general.cart.continue' | t }}</a>
+    </div>
+  {%- else -%}
+    <form action="{{ routes.cart_url }}" method="post" class="cart-page__form" data-cart-page novalidate>
+      <ul class="cart-lines" role="list">
+        {%- for item in cart.items -%}
+          <li class="cart-line">
+            <a href="{{ item.url }}" class="cart-line__img">
+              {%- if item.image -%}{{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', alt: item.product.title }}{%- endif -%}
+            </a>
+            <div class="cart-line__info">
+              <a href="{{ item.url }}" class="cart-line__title">{{ item.product.title | escape }}</a>
+              {%- unless item.product.has_only_default_variant -%}
+                <p class="cart-line__meta">{{ item.variant.title | escape }}</p>
+              {%- endunless -%}
+              {%- for property in item.properties -%}
+                {%- assign first_char = property.first | slice: 0 -%}
+                {%- if property.last != blank and first_char != '_' -%}
+                  <p class="cart-line__meta">{{ property.first | escape }}: {{ property.last | escape }}</p>
+                {%- endif -%}
+              {%- endfor -%}
+              <p class="cart-line__price">
+                {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money }}</s> {%- endif -%}
+                {{ item.final_line_price | money }}
+              </p>
+              <div class="cart-line__row">
+                <label class="vh" for="Qty-{{ forloop.index }}">{{ 'general.cart.quantity' | t }}</label>
+                <input class="input qty-small" type="number" id="Qty-{{ forloop.index }}" name="updates[]" value="{{ item.quantity }}" min="0" max="99" inputmode="numeric" data-cart-qty>
+                <a href="{{ item.url_to_remove }}" class="link">{{ 'general.cart.remove' | t }}</a>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+      <button type="submit" name="update" class="pill pill--line pill--small cart-page__update">{{ 'general.cart.update' | t }}</button>
+
+      <div class="cart-summary">
+        {%- if section.settings.show_note -%}
+          <label for="CartNote" class="opt-label">{{ 'general.cart.note' | t }}</label>
+          <textarea id="CartNote" name="note" class="input" rows="3" maxlength="500">{{ cart.note | escape }}</textarea>
+        {%- endif -%}
+        {%- for discount in cart.cart_level_discount_applications -%}
+          <p class="cart-discount">{{ discount.title | escape }} (&minus;{{ discount.total_allocated_amount | money }})</p>
+        {%- endfor -%}
+        <div class="cart-subtotal"><span>{{ 'general.cart.subtotal' | t }}</span><span>{{ cart.total_price | money }}</span></div>
+        <p class="cart-taxes">{%- if cart.taxes_included -%}{{ 'general.cart.taxes_included' | t }}{%- else -%}{{ 'general.cart.taxes_excluded' | t }}{%- endif -%}</p>
+        <button type="submit" name="checkout" class="pill pill--rose pill--full">{% render 'icon', name: 'lock' %} {{ 'general.cart.checkout' | t }}</button>
+        {%- if additional_checkout_buttons and section.settings.show_additional_buttons -%}
+          <div class="cart-additional">{{ content_for_additional_checkout_buttons }}</div>
+        {%- endif -%}
+        {%- if settings.cart_note_text != blank -%}<p class="cart-secure">{{ settings.cart_note_text | escape }}</p>{%- endif -%}
+      </div>
+    </form>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Bag page",
+  "class": "section-main-cart",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "Allow order notes", "default": true },
+    { "type": "checkbox", "id": "show_additional_buttons", "label": "Show express checkout buttons", "default": true }
+  ]
+}
+{% endschema %}

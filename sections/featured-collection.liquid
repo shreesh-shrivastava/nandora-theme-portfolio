@@ -1,0 +1,60 @@
+{%- liquid
+  assign collection = section.settings.collection
+  if collection != blank and collection.products_count > 0
+    assign grid_products = collection.products
+    assign view_all_url = collection.url
+    assign total = collection.products_count
+  else
+    assign grid_products = collections.all.products | sort: 'created_at' | reverse
+    assign view_all_url = routes.all_products_collection_url
+    assign total = collections.all.products_count
+  endif
+-%}
+<section class="sec featured" id="{{ section.id }}">
+  <div class="sec-head reveal">
+    <div>
+      {%- if section.settings.kicker != blank -%}<p class="kicker">{% render 'sprig' %}{{ section.settings.kicker | escape }}</p>{%- endif -%}
+      <h2 class="h2">{% render 'heading', text: section.settings.heading %}</h2>
+    </div>
+    {%- if section.settings.show_view_all and total > 0 -%}
+      <a class="view-all" href="{{ view_all_url }}">{{ 'sections.featured_collection.view_all' | t }}</a>
+    {%- endif -%}
+  </div>
+
+  <div class="grid">
+    {%- if total > 0 -%}
+      {%- for product in grid_products limit: section.settings.products_to_show -%}
+        {%- liquid
+          assign eager = false
+          if section.index <= 3 and forloop.index <= 2
+            assign eager = true
+          endif
+        -%}
+        {% render 'product-card', product: product, eager: eager %}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..4) -%}
+        {% render 'product-card', product: blank, placeholder_index: i %}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+  {%- if total > section.settings.products_to_show and section.settings.show_view_all -%}
+    <div class="center sec-foot"><a class="pill pill--line" href="{{ view_all_url }}">{{ 'sections.featured_collection.view_all' | t }}</a></div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "class": "section-featured",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small text", "default": "Just landed" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Put *asterisks* around words to make them italic", "default": "The New *Edit*" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty to show her newest products" },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 2, "max": 12, "step": 2, "default": 6 },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show 'View all'", "default": true }
+  ],
+  "presets": [{ "name": "Product grid" }]
+}
+{% endschema %}

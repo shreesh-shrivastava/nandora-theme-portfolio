@@ -1,0 +1,55 @@
+{%- if section.blocks.size > 0 -%}
+<nav class="chips" aria-label="{{ section.settings.label | escape }}">
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign c = block.settings.collection
+      assign label = block.settings.label
+      if label == blank and c != blank
+        assign label = c.title
+      endif
+      assign href = block.settings.link
+      if href == blank and c != blank
+        assign href = c.url
+      endif
+    -%}
+    {%- if label != blank -%}
+      {%- if href != blank or request.design_mode -%}
+        <a class="chip" href="{{ href | default: '#' }}" {{ block.shopify_attributes }}>{% render 'sprig' %}{{ label | escape }}</a>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+</nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Mood chips",
+  "class": "section-chips",
+  "max_blocks": 10,
+  "settings": [
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Shop by mood" }
+  ],
+  "blocks": [
+    {
+      "type": "chip",
+      "name": "Chip",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "info": "Defaults to the collection's name" },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "url", "id": "link", "label": "Or a custom link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mood chips",
+      "blocks": [
+        { "type": "chip", "settings": { "label": "Coffee Date" } },
+        { "type": "chip", "settings": { "label": "Weekend Plans" } },
+        { "type": "chip", "settings": { "label": "Girls' Night" } },
+        { "type": "chip", "settings": { "label": "Just Because" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,59 @@
+{%- liquid
+  assign handle = settings.instagram_handle | default: 'nandoraofficial'
+  assign url = settings.instagram_url
+  if section.settings.image_1 != blank or section.settings.image_2 != blank or section.settings.image_3 != blank
+    assign has_images = true
+  else
+    assign has_images = false
+  endif
+-%}
+<section class="sec insta-sec reveal">
+  <div class="sec-head">
+    <div>
+      <p class="kicker">{{ section.settings.kicker | escape }}</p>
+      <h2 class="h2">@{{ handle | escape }}</h2>
+    </div>
+  </div>
+  {%- if has_images or request.design_mode -%}
+    <div class="insta">
+      {%- for i in (1..3) -%}
+        {%- liquid
+          case i
+            when 1
+              assign img = section.settings.image_1
+            when 2
+              assign img = section.settings.image_2
+            else
+              assign img = section.settings.image_3
+          endcase
+        -%}
+        {%- if img != blank -%}
+          <a href="{{ url | default: '#' }}" target="_blank" rel="noopener" aria-label="Instagram">
+            {{ img | image_url: width: 500 | image_tag: widths: '250, 375, 500', sizes: '33vw', loading: 'lazy', alt: '' }}
+          </a>
+        {%- elsif request.design_mode -%}
+          <div class="insta__ph">{{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+  {%- if url != blank -%}
+    <div class="center"><a class="pill pill--line" href="{{ url }}" target="_blank" rel="noopener">{% render 'icon', name: 'instagram' %} {{ section.settings.button_label | escape }}</a></div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Instagram",
+  "class": "section-instagram",
+  "settings": [
+    { "type": "paragraph", "content": "Your handle and link come from Theme settings → Contact & social." },
+    { "type": "text", "id": "kicker", "label": "Small text", "default": "On Instagram" },
+    { "type": "image_picker", "id": "image_1", "label": "Photo 1" },
+    { "type": "image_picker", "id": "image_2", "label": "Photo 2" },
+    { "type": "image_picker", "id": "image_3", "label": "Photo 3" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Follow us" }
+  ],
+  "presets": [{ "name": "Instagram" }]
+}
+{% endschema %}

@@ -1,0 +1,52 @@
+{%- if section.blocks.size > 0 -%}
+<section class="trust" aria-label="{{ section.settings.label | escape }}">
+  {%- for block in section.blocks -%}
+    <div class="trust__item" {{ block.shopify_attributes }}>
+      {% render 'icon', name: block.settings.icon %}
+      <span>{{ block.settings.title | escape }}{% if block.settings.text != blank %}<br>{{ block.settings.text | escape }}{% endif %}</span>
+    </div>
+  {%- endfor -%}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Trust badges",
+  "class": "section-trust",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Why shop with us" }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon",
+          "options": [
+            { "value": "lock", "label": "Secure payment" },
+            { "value": "truck", "label": "Shipping" },
+            { "value": "return", "label": "Returns" },
+            { "value": "chat", "label": "Support / chat" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "heart", "label": "Heart" }
+          ],
+          "default": "lock"
+        },
+        { "type": "text", "id": "title", "label": "Line 1", "default": "Secure checkout" },
+        { "type": "text", "id": "text", "label": "Line 2", "default": "UPI & cards" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust badges",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "lock", "title": "Secure checkout", "text": "UPI & cards" } },
+        { "type": "badge", "settings": { "icon": "chat", "title": "Help on", "text": "WhatsApp" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

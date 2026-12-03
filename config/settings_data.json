@@ -1,0 +1,33 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_bg": "#F6EEE4",
+      "color_surface": "#FFF8F5",
+      "color_blush": "#F6DDD3",
+      "color_petal": "#F0D2C6",
+      "color_text": "#3B2826",
+      "color_muted": "#76605C",
+      "color_accent": "#934B4A",
+      "color_accent_text": "#FFFFFF",
+      "color_sale": "#B23A48",
+      "logo_height": 28,
+      "show_stems": true,
+      "animate_stems": true,
+      "reveal_on_scroll": true,
+      "card_ratio": "0.75",
+      "card_images": 3,
+      "show_wishlist": true,
+      "show_quick_add": true,
+      "show_swatches": true,
+      "cart_type": "drawer",
+      "cart_note_text": "Secure checkout · UPI, cards & net banking",
+      "whatsapp_number": "919549645558",
+      "whatsapp_catalogue": "https://wa.me/c/919549645558",
+      "show_whatsapp_button": true,
+      "instagram_url": "https://www.instagram.com/nandoraofficial",
+      "instagram_handle": "nandoraofficial",
+      "currency_code_enabled": false
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{%- comment -%}
+  Product card: swipeable images, wishlist heart, quick add, price, colour swatches.
+  Accepts:
+  - product: product object, or blank for a placeholder card
+  - placeholder_index: number for placeholder variety
+  - eager: true for above-the-fold cards
+{%- endcomment -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign img_count = 0
+    assign card_loading = 'lazy'
+    if eager
+      assign card_loading = 'eager'
+    endif
+    assign is_new = false
+    if product.tags contains 'new' or product.tags contains 'New'
+      assign is_new = true
+    endif
+  -%}
+  <article class="card reveal">
+    <div class="card__media">
+      <a href="{{ product.url }}" class="slides" data-slides aria-label="{{ product.title | escape }}">
+        {%- for media in product.media -%}
+          {%- if media.media_type == 'image' or media.preview_image -%}
+            {%- if img_count < settings.card_images -%}
+              {%- liquid
+                assign img_count = img_count | plus: 1
+                assign this_loading = 'lazy'
+                if forloop.first
+                  assign this_loading = card_loading
+                endif
+              -%}
+              {{
+                media.preview_image
+                | image_url: width: 900
+                | image_tag:
+                  widths: '300, 450, 600, 750, 900',
+                  sizes: '(min-width: 990px) 25vw, 50vw',
+                  loading: this_loading,
+                  alt: ''
+              }}
+            {%- endif -%}
+          {%- endif -%}
+        {%- else -%}
+          {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endfor -%}
+      </a>
+      {%- if img_count > 1 -%}
+        <div class="dots" data-dots aria-hidden="true">
+          {%- for i in (1..img_count) -%}<i{% if forloop.first %} class="on"{% endif %}></i>{%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if product.available == false -%}
+        <span class="badge">{{ 'products.product.sold_out' | t }}</span>
+      {%- elsif product.compare_at_price > product.price -%}
+        <span class="badge badge--sale">{{ 'products.product.on_sale' | t }}</span>
+      {%- elsif is_new -%}
+        <span class="badge">{{ 'products.product.new' | t }}</span>
+      {%- endif -%}
+
+      {%- if settings.show_wishlist -%}
+        <button type="button" class="heart" data-wishlist="{{ product.handle }}" aria-pressed="false" aria-label="{{ 'general.wishlist.save' | t: product: product.title | escape }}">
+          {% render 'icon', name: 'heart' %}
+        </button>
+      {%- endif -%}
+
+      {%- if settings.show_quick_add and product.available -%}
+        {%- if product.has_only_default_variant -%}
+          <button type="button" class="quick" data-quick-add="{{ product.selected_or_first_available_variant.id }}" aria-label="{{ 'products.product.quick_add' | t: product: product.title | escape }}">
+            {% render 'icon', name: 'plus' %}
+          </button>
+        {%- else -%}
+          <a href="{{ product.url }}" class="quick" aria-label="{{ 'products.product.choose_options' | t: product: product.title | escape }}">
+            {% render 'icon', name: 'plus' %}
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+    <div class="card__info">
+      <h3 class="card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+      {% render 'price', product: product %}
+      {% render 'swatches', product: product, style: 'card' %}
+    </div>
+  </article>
+{%- else -%}
+  {%- assign ph = placeholder_index | modulo: 4 | plus: 1 -%}
+  <article class="card card--placeholder">
+    <div class="card__media">
+      <div class="slides">{{ 'product-apparel-' | append: ph | placeholder_svg_tag: 'placeholder-svg' }}</div>
+    </div>
+    <div class="card__info">
+      <h3 class="card__title">{{ 'products.product.placeholder_title' | t }}</h3>
+      <div class="price"><span class="price__regular">₹999</span></div>
+    </div>
+  </article>
+{%- endif -%}

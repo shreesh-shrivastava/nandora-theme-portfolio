@@ -1,0 +1,92 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="{{ settings.color_bg }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+
+    {%- liquid
+      assign page_title_full = page_title
+      if current_tags
+        assign tags_joined = current_tags | join: ', '
+        assign page_title_full = page_title_full | append: ' &ndash; ' | append: tags_joined
+      endif
+      if current_page != 1
+        assign page_title_full = page_title_full | append: ' &ndash; ' | append: current_page
+      endif
+      unless page_title contains shop.name
+        assign page_title_full = page_title_full | append: ' &ndash; ' | append: shop.name
+      endunless
+    -%}
+    <title>{{ page_title_full }}</title>
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {% render 'meta-tags' %}
+    {% render 'theme-head' %}
+
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+
+    <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+    <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-{{ template.name | handle }}{% if settings.animate_stems %} stems-animate{% endif %}{% if settings.reveal_on_scroll and request.design_mode == false %} reveal-on{% endif %}">
+    <a class="skip-link vh-focusable" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+    {% render 'botanical-defs' %}
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% render 'cart-drawer' %}
+
+    {%- if settings.show_whatsapp_button and settings.whatsapp_number != blank -%}
+      {%- assign wa = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' -%}
+      <a class="fab" href="https://wa.me/{{ wa | url_encode }}" target="_blank" rel="noopener" aria-label="{{ 'general.whatsapp_chat' | t }}" data-fab>
+        {% render 'icon', name: 'whatsapp' %}
+      </a>
+    {%- endif -%}
+
+    <div class="toast" data-toast role="status" aria-live="polite"><span data-toast-text></span></div>
+
+    <script>
+      window.theme = {
+        routes: {
+          root: {{ routes.root_url | json }},
+          cart: {{ routes.cart_url | json }},
+          cartAdd: {{ routes.cart_add_url | append: '.js' | json }},
+          cartChange: {{ routes.cart_change_url | append: '.js' | json }},
+          cartJs: {{ routes.cart_url | append: '.js' | json }}
+        },
+        cartType: {{ settings.cart_type | json }},
+        moneyFormat: {{ shop.money_format | json }},
+        strings: {
+          addToCart: {{ 'products.product.add_to_cart' | t | json }},
+          soldOut: {{ 'products.product.sold_out' | t | json }},
+          unavailable: {{ 'products.product.unavailable' | t | json }},
+          addError: {{ 'products.product.add_error' | t | json }},
+          added: {{ 'general.cart.added' | t | json }},
+          pickSize: {{ 'products.product.pick_option' | t | json }},
+          selectSize: {{ 'products.product.select_size' | t | json }},
+          saved: {{ 'general.wishlist.saved' | t | json }},
+          removed: {{ 'general.wishlist.removed' | t | json }},
+          remove: {{ 'general.cart.remove' | t | json }},
+          decrease: {{ 'products.product.decrease' | t | json }},
+          increase: {{ 'products.product.increase' | t | json }},
+          wishlistEmpty: {{ 'general.wishlist.empty' | t | json }}
+        }
+      };
+    </script>
+  </body>
+</html>

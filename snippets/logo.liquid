@@ -1,0 +1,20 @@
+{%- comment -%}
+  - variant: 'header' (wide lockup) or 'full' (stacked logo with tagline) or 'mark'
+  - width: css width for full/mark
+{%- endcomment -%}
+{%- case variant -%}
+  {%- when 'full' -%}
+    {%- if settings.logo_full != blank -%}
+      {{ settings.logo_full | image_url: width: 700 | image_tag: widths: '350, 700', sizes: '240px', alt: shop.name, class: class, loading: 'lazy' }}
+    {%- else -%}
+      <img src="{{ 'nandora-logo-full.png' | asset_url }}" alt="{{ shop.name | escape }} — {{ 'general.tagline' | t }}" width="600" height="559" class="{{ class }}" loading="lazy">
+    {%- endif -%}
+  {%- when 'mark' -%}
+    <img src="{{ 'nandora-mark.png' | asset_url }}" alt="" width="576" height="600" class="{{ class }}" loading="lazy">
+  {%- else -%}
+    {%- if settings.logo != blank -%}
+      {{ settings.logo | image_url: height: 120 | image_tag: alt: shop.name, class: 'logo-img', loading: 'eager' }}
+    {%- else -%}
+      <img src="{{ 'nandora-lockup-horizontal.png' | asset_url }}" alt="{{ shop.name | escape }}" width="544" height="120" class="logo-img" loading="eager">
+    {%- endif -%}
+{%- endcase -%}
