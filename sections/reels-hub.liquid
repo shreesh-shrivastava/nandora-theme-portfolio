@@ -31,14 +31,6 @@
             <video class="reel__video" muted loop playsinline preload="none" disablepictureinpicture
               poster="{{ v.preview_image | image_url: width: 540 }}"
               src="{% render 'reel-src', video: v, max: 540 %}"></video>
-            <span class="reel__shade" aria-hidden="true"></span>
-            <span class="reel__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
-            {%- if p != blank -%}
-              <span class="reel__label">
-                <span class="reel__title">{{ p.title | escape }}</span>
-                <span class="reel__price">{% if settings.currency_code_enabled %}{{ p.price | money_with_currency }}{% else %}{{ p.price | money }}{% endif %}</span>
-              </span>
-            {%- endif -%}
           </button>
           {%- assign i = i | plus: 1 -%}
         {%- endif -%}
@@ -46,7 +38,7 @@
     </template>
 
     {%- comment -%} Floating bubble {%- endcomment -%}
-    {%- if section.settings.show_bubble and template.name != 'cart' -%}
+    {%- if section.settings.show_bubble and template.name == 'index' -%}
       {%- for block in section.blocks -%}
         {%- if block.settings.video != blank -%}
           {%- assign v = block.settings.video -%}
@@ -57,9 +49,9 @@
                 poster="{{ v.preview_image | image_url: width: 160 }}"
                 src="{% render 'reel-src', video: v, max: 360 %}"></video>
             </button>
-            <button type="button" class="reel-bubble__close" data-bubble-close aria-label="{{ 'sections.reels.bubble_hide' | t }}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
-            </button>
+          </div>
+          <div class="reel-bubble-bin" data-bubble-bin aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>
           </div>
           {%- break -%}
         {%- endif -%}
@@ -130,7 +122,7 @@
               <div class="rv__info">
                 {%- if handle != blank -%}
                   <a class="rv__handle" href="{{ insta_url }}" target="_blank" rel="noopener">
-                    <span class="rv__avatar" aria-hidden="true">{% if settings.favicon != blank %}<img src="{{ settings.favicon | image_url: width: 64 }}" alt="" width="28" height="28">{% else %}N{% endif %}</span>
+                    <span class="rv__avatar" aria-hidden="true"><img src="{{ 'nandora-mark.png' | asset_url }}" alt="" width="30" height="30"></span>
                     @{{ handle | escape }}
                   </a>
                 {%- endif -%}
@@ -197,8 +189,8 @@
   "max_blocks": 15,
   "settings": [
     { "type": "paragraph", "content": "Add her reels here once. They show in the homepage Reels row, in the floating bubble and in the full-screen reel viewer. Upload vertical (9:16) videos." },
-    { "type": "text", "id": "viewer_title", "label": "Viewer title", "default": "Nandora reels" },
-    { "type": "checkbox", "id": "show_bubble", "label": "Show floating reel bubble", "info": "Shows on every page except the bag page. Customers can drag it or hide it.", "default": true },
+    { "type": "text", "id": "viewer_title", "label": "Viewer title", "default": "Nandora in motion" },
+    { "type": "checkbox", "id": "show_bubble", "label": "Show floating reel bubble", "info": "Shows on the homepage only. Customers can drag it, or hold and drop it on the ✕ to hide it.", "default": true },
     {
       "type": "select", "id": "bubble_side", "label": "Bubble starts on",
       "options": [ { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" } ],

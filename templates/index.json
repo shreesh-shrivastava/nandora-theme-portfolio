@@ -177,7 +177,8 @@
       "type": "reels",
       "settings": {
         "kicker": "Watch & shop",
-        "heading": "Nandora in *motion*"
+        "heading": "Nandora in *motion*",
+        "show_heading": true
       }
     }
   },
@@ -185,9 +186,9 @@
     "hero",
     "chips",
     "new_edit",
+    "reels",
     "moods",
     "story",
-    "reels",
     "instagram",
     "whatsapp",
     "trust"

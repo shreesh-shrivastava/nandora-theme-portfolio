@@ -5,7 +5,7 @@
     "reels_hub": {
       "type": "reels-hub",
       "settings": {
-        "viewer_title": "Nandora reels",
+        "viewer_title": "Nandora in motion",
         "show_bubble": true,
         "bubble_side": "left"
       },
@@ -13,5 +13,7 @@
       "block_order": []
     }
   },
-  "order": ["reels_hub"]
+  "order": [
+    "reels_hub"
+  ]
 }

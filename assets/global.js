@@ -628,6 +628,7 @@
     vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', '');
     vid.disablePictureInPicture = true;
     var current = -1, muted = false;
+    var order = slides.slice(); // slides in the order shown (tapped reel first)
 
     bindHistoryClose(viewer);
 
@@ -674,7 +675,7 @@
     function syncSave(slide) { var b = $('[data-rv-save]', slide); if (b) b.setAttribute('aria-pressed', isSaved(slide) ? 'true' : 'false'); }
 
     function activate(i) {
-      var slide = slides[i]; if (!slide) return;
+      var slide = order[i]; if (!slide) return;
       var media = $('[data-rv-media]', slide);
       if (i === current && vid.parentNode === media) { if (vid.paused && !holding) play(); return; }
       current = i;
@@ -690,7 +691,7 @@
     }
 
     on(vid, 'timeupdate', function () {
-      var slide = slides[current]; if (!slide || !vid.duration) return;
+      var slide = order[current]; if (!slide || !vid.duration) return;
       var bar = $('[data-rv-progress]', slide);
       if (bar) bar.style.width = (vid.currentTime / vid.duration * 100) + '%';
     });
@@ -699,7 +700,7 @@
       var io = new IntersectionObserver(function (es) {
         if (!viewer.open) return;
         es.forEach(function (en) {
-          if (en.isIntersecting && en.intersectionRatio >= 0.6) activate(slides.indexOf(en.target));
+          if (en.isIntersecting && en.intersectionRatio >= 0.6) activate(order.indexOf(en.target));
         });
       }, { root: track, threshold: [0.6] });
       slides.forEach(function (s) { io.observe(s); });
@@ -707,17 +708,28 @@
       on(track, 'scroll', function () { activate(Math.round(track.scrollTop / Math.max(1, track.clientHeight))); }, { passive: true });
     }
 
+    function fitHeight() {
+      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      if (h) viewer.style.setProperty('--rv-h', Math.round(h) + 'px');
+    }
+    on(window, 'resize', function () { if (viewer.open) fitHeight(); });
+    if (window.visualViewport) on(window.visualViewport, 'resize', function () { if (viewer.open) fitHeight(); });
+
     api.open = function (index) {
       var i = Math.max(0, Math.min(slides.length - 1, index || 0));
+      // The tapped reel comes first, the rest follow in their usual order
+      order = [slides[i]].concat(slides.filter(function (s, j) { return j !== i; }));
+      order.forEach(function (s) { track.appendChild(s); });
+      fitHeight();
       pauseSmallReels();
       if (unmuteBtn) unmuteBtn.hidden = true;
       setMuted(false); // opened by a tap, so sound is allowed
       viewer.classList.remove('is-clean');
       openWithHistory(viewer);
       if (toastEl) viewer.appendChild(toastEl); // keep messages visible above the viewer
-      track.scrollTop = slides[i].offsetTop;
+      track.scrollTop = 0;
       current = -1;
-      activate(i);
+      activate(0);
       slides.forEach(syncSave);
     };
 
@@ -829,7 +841,7 @@
     on(viewer, 'keydown', function (e) {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       e.preventDefault();
-      var n = slides[current + (e.key === 'ArrowDown' ? 1 : -1)];
+      var n = order[current + (e.key === 'ArrowDown' ? 1 : -1)];
       if (n) track.scrollTo({ top: n.offsetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
     on(document, 'visibilitychange', function () {
@@ -843,21 +855,20 @@
     var HKEY = 'nandora:bubble-hidden', PKEY = 'nandora:bubble-pos';
     var design = api.hub.getAttribute('data-design') === 'true';
     try { if (!design && sessionStorage.getItem(HKEY) === '1') return; } catch (e) { /* ignore */ }
-    var size = 66, margin = 12;
+    var size = 54, margin = 12;
     var openBtn = $('[data-bubble-open]', b), video = $('video', b);
+    // The ✕ target must sit outside the moving bubble so it stays fixed at the bottom
+    var bin = $('[data-bubble-bin]', b);
+    if (bin) document.body.appendChild(bin);
     var side = b.getAttribute('data-side') === 'right' ? 'right' : 'left';
     var x = 0, y = null;
     function vw() { return document.documentElement.clientWidth || window.innerWidth; }
-    function bounds() {
-      var bottomGap = document.body.classList.contains('template-product') ? 100 : 24;
-      var min = 84, max = window.innerHeight - size - bottomGap;
-      return { min: min, max: Math.max(min, max) };
-    }
+    function bounds() { var min = 84, max = window.innerHeight - size - 24; return { min: min, max: Math.max(min, max) }; }
     function snapX() { return side === 'left' ? margin : vw() - size - margin; }
     function place() { b.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)'; }
     function settle() {
       var bd = bounds();
-      if (y === null) y = bd.max;
+      if (y === null) y = bd.max - 70;
       y = Math.min(bd.max, Math.max(bd.min, y));
       x = snapX();
       b.setAttribute('data-side', side);
@@ -873,43 +884,63 @@
     quietPlay(video);
     on(document, 'visibilitychange', function () { if (document.hidden) video.pause(); else if (!document.body.classList.contains('has-dialog')) quietPlay(video); });
 
-    var drag = null, dragged = false;
+    function binCenter() { var r = bin.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    function showBin(v) { if (bin) bin.classList.toggle('is-on', v); if (!v && bin) bin.classList.remove('is-hot'); b.classList.remove('is-over-bin'); }
+    function overBin() {
+      if (!bin || !bin.classList.contains('is-on')) return false;
+      var c = binCenter();
+      return Math.hypot(x + size / 2 - c.x, y + size / 2 - c.y) < 64;
+    }
+    function hide() {
+      var c = binCenter();
+      x = c.x - size / 2; y = c.y - size / 2; place();
+      b.classList.add('is-leaving'); video.pause();
+      setTimeout(function () { b.hidden = true; showBin(false); }, 260);
+      try { sessionStorage.setItem(HKEY, '1'); } catch (err) { /* ignore */ }
+    }
+
+    var drag = null, dragged = false, held = false, holdTimer = null;
     on(openBtn, 'pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       drag = { sx: e.clientX, sy: e.clientY, x0: x, y0: y, id: e.pointerId };
-      dragged = false;
+      dragged = false; held = false;
       try { openBtn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () { if (drag) { held = true; b.classList.add('is-dragging'); showBin(true); } }, 350);
     });
     on(openBtn, 'pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (!dragged && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (!dragged) { dragged = true; b.classList.add('is-dragging'); }
+      if (!dragged) { dragged = true; clearTimeout(holdTimer); b.classList.add('is-dragging'); showBin(true); }
       x = Math.min(vw() - size, Math.max(0, drag.x0 + dx));
       y = Math.min(window.innerHeight - size, Math.max(0, drag.y0 + dy));
       place();
+      var hot = overBin();
+      if (bin) bin.classList.toggle('is-hot', hot);
+      b.classList.toggle('is-over-bin', hot);
     });
     function drop(e) {
       if (!drag || e.pointerId !== drag.id) return;
+      clearTimeout(holdTimer);
       drag = null;
-      if (!dragged) return;
+      if (!dragged && !held) return; // plain tap: the click handler opens the reels
       b.classList.remove('is-dragging');
-      side = (x + size / 2) < vw() / 2 ? 'left' : 'right';
-      settle();
-      try { sessionStorage.setItem(PKEY, JSON.stringify({ side: side, r: y / window.innerHeight })); } catch (err) { /* ignore */ }
+      if (dragged && overBin()) { hide(); return; }
+      showBin(false);
+      if (dragged) {
+        side = (x + size / 2) < vw() / 2 ? 'left' : 'right';
+        settle();
+        try { sessionStorage.setItem(PKEY, JSON.stringify({ side: side, r: y / window.innerHeight })); } catch (err) { /* ignore */ }
+      }
     }
     on(openBtn, 'pointerup', drop);
     on(openBtn, 'pointercancel', drop);
+    on(openBtn, 'contextmenu', function (e) { e.preventDefault(); });
     on(openBtn, 'click', function (e) {
       e.preventDefault();
-      if (dragged) { dragged = false; return; }
+      if (dragged || held) { dragged = false; held = false; return; }
       api.open(0);
-    });
-    on($('[data-bubble-close]', b), 'click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      b.classList.add('is-leaving'); video.pause();
-      setTimeout(function () { b.hidden = true; b.classList.remove('is-leaving'); }, 260);
-      try { sessionStorage.setItem(HKEY, '1'); } catch (err) { /* ignore */ }
     });
   }
 
