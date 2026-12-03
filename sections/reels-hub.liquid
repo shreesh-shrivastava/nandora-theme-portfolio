@@ -1,0 +1,225 @@
+{%- comment -%}
+  Reels (site-wide). Lives in its own section group so it is on every page:
+  - holds the reel videos and their products (added once, here)
+  - the floating reel bubble (all pages except the bag page)
+  - the full-screen reel viewer (opened from the bubble or the homepage Reels row)
+  The homepage "Reels" section copies its cards from the <template> below.
+{%- endcomment -%}
+{%- liquid
+  assign reel_count = 0
+  for block in section.blocks
+    if block.settings.video != blank
+      assign reel_count = reel_count | plus: 1
+    endif
+  endfor
+  assign handle = settings.instagram_handle | remove: '@' | strip
+  assign insta_url = settings.instagram_url
+  if insta_url == blank and handle != blank
+    assign insta_url = 'https://www.instagram.com/' | append: handle
+  endif
+-%}
+<div class="reels-hub" data-reels-hub data-count="{{ reel_count }}" data-design="{{ request.design_mode }}">
+  {%- if reel_count > 0 -%}
+    {%- comment -%} Cards for the homepage row {%- endcomment -%}
+    <template data-reel-cards>
+      {%- assign i = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.video != blank -%}
+          {%- assign v = block.settings.video -%}
+          {%- assign p = block.settings.product_1 -%}
+          <button type="button" class="reel" data-reel-open data-index="{{ i }}" aria-label="{{ 'sections.reels.open' | t }}{% if p != blank %}: {{ p.title | escape }}{% endif %}">
+            <video class="reel__video" muted loop playsinline preload="none" disablepictureinpicture
+              poster="{{ v.preview_image | image_url: width: 540 }}"
+              src="{% render 'reel-src', video: v, max: 540 %}"></video>
+            <span class="reel__shade" aria-hidden="true"></span>
+            <span class="reel__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+            {%- if p != blank -%}
+              <span class="reel__label">
+                <span class="reel__title">{{ p.title | escape }}</span>
+                <span class="reel__price">{% if settings.currency_code_enabled %}{{ p.price | money_with_currency }}{% else %}{{ p.price | money }}{% endif %}</span>
+              </span>
+            {%- endif -%}
+          </button>
+          {%- assign i = i | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </template>
+
+    {%- comment -%} Floating bubble {%- endcomment -%}
+    {%- if section.settings.show_bubble and template.name != 'cart' -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.video != blank -%}
+          {%- assign v = block.settings.video -%}
+          <div class="reel-bubble" data-reel-bubble data-side="{{ section.settings.bubble_side }}" hidden>
+            <button type="button" class="reel-bubble__open" data-bubble-open aria-label="{{ 'sections.reels.bubble_open' | t }}">
+              <span class="reel-bubble__ring" aria-hidden="true"></span>
+              <video class="reel-bubble__video" muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"
+                poster="{{ v.preview_image | image_url: width: 160 }}"
+                src="{% render 'reel-src', video: v, max: 360 %}"></video>
+            </button>
+            <button type="button" class="reel-bubble__close" data-bubble-close aria-label="{{ 'sections.reels.bubble_hide' | t }}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            </button>
+          </div>
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- comment -%} Full-screen viewer {%- endcomment -%}
+    <dialog class="rv" data-reel-viewer aria-label="{{ section.settings.viewer_title | escape }}">
+      <div class="rv__track" data-rv-track>
+        {%- assign i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.video != blank -%}
+            {%- liquid
+              assign v = block.settings.video
+              assign handles = ''
+              assign first_product = blank
+              for n in (1..3)
+                assign key = 'product_' | append: n
+                assign prod = block.settings[key]
+                if prod != blank
+                  if first_product == blank
+                    assign first_product = prod
+                  endif
+                  if handles != ''
+                    assign handles = handles | append: ','
+                  endif
+                  assign handles = handles | append: prod.handle
+                endif
+              endfor
+              if first_product != blank
+                assign share_url = request.origin | append: first_product.url
+                assign share_title = first_product.title | append: ' · ' | append: shop.name
+              else
+                assign share_url = request.origin | append: routes.root_url
+                assign share_title = shop.name
+              endif
+            -%}
+            <section class="rv__slide" data-rv-slide data-index="{{ i }}"
+              data-src="{% render 'reel-src', video: v, max: 1080 %}"
+              data-poster="{{ v.preview_image | image_url: width: 1080 }}"
+              data-handles="{{ handles }}"
+              data-share-url="{{ share_url | escape }}"
+              data-share-title="{{ share_title | escape }}"
+              {{ block.shopify_attributes }}>
+              <div class="rv__media" data-rv-media>
+                <img class="rv__poster" src="{{ v.preview_image | image_url: width: 720 }}" alt="" loading="lazy" draggable="false">
+              </div>
+              <div class="rv__progress" aria-hidden="true"><i data-rv-progress></i></div>
+
+              <div class="rv__side">
+                {%- if handles != '' -%}
+                  <button type="button" class="rv__act" data-rv-save aria-pressed="false" aria-label="{{ 'sections.reels.save' | t }}">
+                    <span class="rv__act-ico">{% render 'icon', name: 'heart' %}</span>
+                    <span class="rv__act-txt">{{ 'sections.reels.save' | t }}</span>
+                  </button>
+                {%- endif -%}
+                <button type="button" class="rv__act" data-rv-share aria-label="{{ 'sections.reels.share' | t }}">
+                  <span class="rv__act-ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 4L10 14.5"/><path d="M20.5 4l-6.5 16-4-5.5L4 10.5z"/></svg></span>
+                  <span class="rv__act-txt">{{ 'sections.reels.share' | t }}</span>
+                </button>
+                {%- if block.settings.instagram_link != blank -%}
+                  <a class="rv__act" href="{{ block.settings.instagram_link }}" target="_blank" rel="noopener" aria-label="{{ 'sections.reels.on_instagram' | t }}">
+                    <span class="rv__act-ico">{% render 'icon', name: 'instagram' %}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+
+              <div class="rv__info">
+                {%- if handle != blank -%}
+                  <a class="rv__handle" href="{{ insta_url }}" target="_blank" rel="noopener">
+                    <span class="rv__avatar" aria-hidden="true">{% if settings.favicon != blank %}<img src="{{ settings.favicon | image_url: width: 64 }}" alt="" width="28" height="28">{% else %}N{% endif %}</span>
+                    @{{ handle | escape }}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.caption != blank -%}
+                  <p class="rv__caption">{{ block.settings.caption | escape }}</p>
+                {%- endif -%}
+                {%- if handles != '' -%}
+                  <div class="rv__cards">
+                    {%- for n in (1..3) -%}
+                      {%- assign key = 'product_' | append: n -%}
+                      {%- assign prod = block.settings[key] -%}
+                      {%- if prod != blank -%}
+                        <a class="rv-card" href="{{ prod.url }}">
+                          <span class="rv-card__img">
+                            {%- if prod.featured_image -%}
+                              {{ prod.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: prod.title, width: 46, height: 58 }}
+                            {%- endif -%}
+                          </span>
+                          <span class="rv-card__body">
+                            <span class="rv-card__title">{{ prod.title | escape }}</span>
+                            <span class="rv-card__price">
+                              {%- if settings.currency_code_enabled -%}{{ prod.price | money_with_currency }}{%- else -%}{{ prod.price | money }}{%- endif -%}
+                              {%- if prod.compare_at_price > prod.price -%} <s>{{ prod.compare_at_price | money }}</s>{%- endif -%}
+                            </span>
+                          </span>
+                          <span class="rv-card__go" aria-hidden="true">{% render 'icon', name: 'arrow' %}</span>
+                        </a>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </section>
+            {%- assign i = i | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="rv__top">
+        <button type="button" class="rv__btn" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">{% render 'icon', name: 'back' %}</button>
+        <p class="rv__title">{{ section.settings.viewer_title | escape }}</p>
+        <button type="button" class="rv__btn" data-rv-sound aria-pressed="true" aria-label="{{ 'sections.reels.sound' | t }}">
+          <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          <svg class="icon icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="rv__unmute" data-rv-unmute hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        {{ 'sections.reels.tap_unmute' | t }}
+      </button>
+      <span class="rv__flash" data-rv-flash aria-hidden="true"></span>
+      <span class="rv__burst" data-rv-burst aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></span>
+    </dialog>
+  {%- elsif request.design_mode -%}
+    <p class="reels-hub__note">{{ 'sections.reels.hub_empty' | t }}</p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Reels (all pages)",
+  "class": "section-reels-hub",
+  "max_blocks": 15,
+  "settings": [
+    { "type": "paragraph", "content": "Add her reels here once. They show in the homepage Reels row, in the floating bubble and in the full-screen reel viewer. Upload vertical (9:16) videos." },
+    { "type": "text", "id": "viewer_title", "label": "Viewer title", "default": "Nandora reels" },
+    { "type": "checkbox", "id": "show_bubble", "label": "Show floating reel bubble", "info": "Shows on every page except the bag page. Customers can drag it or hide it.", "default": true },
+    {
+      "type": "select", "id": "bubble_side", "label": "Bubble starts on",
+      "options": [ { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" } ],
+      "default": "left"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Reel",
+      "settings": [
+        { "type": "video", "id": "video", "label": "Video" },
+        { "type": "text", "id": "caption", "label": "Caption (optional)" },
+        { "type": "header", "content": "Products in this reel" },
+        { "type": "paragraph", "content": "Pick 1 to 3. They show as cards on the reel. Save adds them to the wishlist and Share sends the first one." },
+        { "type": "product", "id": "product_1", "label": "Product 1" },
+        { "type": "product", "id": "product_2", "label": "Product 2" },
+        { "type": "product", "id": "product_3", "label": "Product 3" },
+        { "type": "url", "id": "instagram_link", "label": "Link to this reel on Instagram (optional)" }
+      ]
+    }
+  ]
+}
+{% endschema %}

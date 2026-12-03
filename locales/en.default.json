@@ -72,9 +72,14 @@
     "reels": {
       "open": "Play reel",
       "sound": "Sound on/off",
-      "shop": "Shop this look",
       "on_instagram": "View on Instagram",
-      "empty": "Add a video to this reel"
+      "save": "Save",
+      "share": "Share",
+      "tap_unmute": "Tap for sound",
+      "bubble_open": "Watch Nandora reels",
+      "bubble_hide": "Hide reels bubble",
+      "link_copied": "Link copied",
+      "hub_empty": "No reels yet. In the theme editor sidebar, open 'Reels (all pages)' and add a reel with a video."
     }
   },
   "products": {

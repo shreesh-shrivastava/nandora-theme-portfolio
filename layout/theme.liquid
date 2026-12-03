@@ -49,6 +49,8 @@
 
     {% sections 'footer-group' %}
 
+    {% sections 'reels-group' %}
+
     {% render 'cart-drawer' %}
 
     {%- if settings.show_whatsapp_button and settings.whatsapp_number != blank -%}
@@ -84,7 +86,8 @@
           remove: {{ 'general.cart.remove' | t | json }},
           decrease: {{ 'products.product.decrease' | t | json }},
           increase: {{ 'products.product.increase' | t | json }},
-          wishlistEmpty: {{ 'general.wishlist.empty' | t | json }}
+          wishlistEmpty: {{ 'general.wishlist.empty' | t | json }},
+          linkCopied: {{ 'sections.reels.link_copied' | t | json }}
         }
       };
     </script>

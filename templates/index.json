@@ -178,26 +178,7 @@
       "settings": {
         "kicker": "Watch & shop",
         "heading": "Nandora in *motion*"
-      },
-      "blocks": {
-        "r1": {
-          "type": "reel",
-          "settings": {}
-        },
-        "r2": {
-          "type": "reel",
-          "settings": {}
-        },
-        "r3": {
-          "type": "reel",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "r1",
-        "r2",
-        "r3"
-      ]
+      }
     }
   },
   "order": [
