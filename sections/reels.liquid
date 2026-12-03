@@ -4,7 +4,8 @@
   this section copies its cards from there, so the row, the bubble and the viewer
   always show the same reels. Tapping a card opens the full-screen viewer at that reel.
 {%- endcomment -%}
-<section class="sec reels reveal" id="{{ section.id }}" data-reels data-design="{{ request.design_mode }}">
+<section class="sec reels reveal{% unless section.settings.show_heading %} reels--bare{% endunless %}" id="{{ section.id }}" data-reels data-design="{{ request.design_mode }}">
+  {%- if section.settings.show_heading -%}
   <div class="sec-head">
     <div>
       {%- if section.settings.kicker != blank -%}<p class="kicker">{% render 'sprig' %}{{ section.settings.kicker | escape }}</p>{%- endif -%}
@@ -14,6 +15,7 @@
       <a class="view-all" href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram</a>
     {%- endif -%}
   </div>
+  {%- endif -%}
   <div class="reels__row" data-reels-row></div>
   {%- if request.design_mode -%}
     <p class="reels__note" data-reels-note hidden>{{ 'sections.reels.hub_empty' | t }}</p>
@@ -26,6 +28,7 @@
   "class": "section-reels",
   "settings": [
     { "type": "paragraph", "content": "Videos are added in 'Reels (all pages)' in the sidebar, so they also appear in the floating bubble. This row hides itself on the live site until a reel is added." },
+    { "type": "checkbox", "id": "show_heading", "label": "Show heading", "default": true },
     { "type": "text", "id": "kicker", "label": "Small text", "default": "Watch & shop" },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Put *asterisks* around words to make them italic", "default": "Nandora in *motion*" }
   ],
