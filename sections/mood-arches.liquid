@@ -1,0 +1,77 @@
+<section class="moods reveal" id="{{ section.id }}">
+  {% render 'stem', style: 'top:-14px;left:-18px;width:58px', class: 'stem--delay' %}
+  <div class="sec-head sec-head--center">
+    {%- if section.settings.kicker != blank -%}<p class="kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+    <h2 class="h2">{% render 'heading', text: section.settings.heading %}</h2>
+  </div>
+  <div class="arches">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign c = block.settings.collection
+        assign img = block.settings.image
+        if img == blank and c != blank
+          assign img = c.featured_image
+        endif
+        assign label = block.settings.label
+        if label == blank and c != blank
+          assign label = c.title
+        endif
+        assign href = block.settings.link
+        if href == blank and c != blank
+          assign href = c.url
+        endif
+        assign show = true
+        if href == blank and request.design_mode == false
+          assign show = false
+        endif
+      -%}
+      {%- if show -%}
+        <a class="arch" href="{{ href | default: '#' }}" {{ block.shopify_attributes }}>
+          <div class="arch__img">
+            {%- if img != blank -%}
+              {{ img | image_url: width: 700 | image_tag: widths: '300, 450, 600, 700', sizes: '(min-width: 750px) 25vw, 45vw', loading: 'lazy', alt: '' }}
+            {%- else -%}
+              {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+          <span>{{ label | escape }}</span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop by mood",
+  "class": "section-moods",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small text", "default": "Shop by mood" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Put *asterisks* around words to make them italic", "default": "Where are you *off to?*" }
+  ],
+  "blocks": [
+    {
+      "type": "mood",
+      "name": "Mood",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "info": "Defaults to the collection's name" },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Defaults to the collection image" },
+        { "type": "url", "id": "link", "label": "Or a custom link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by mood",
+      "blocks": [
+        { "type": "mood", "settings": { "label": "Coffee Date" } },
+        { "type": "mood", "settings": { "label": "Weekend Plans" } },
+        { "type": "mood", "settings": { "label": "Girls' Night" } },
+        { "type": "mood", "settings": { "label": "Just Because" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

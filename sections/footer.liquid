@@ -1,0 +1,46 @@
+<footer class="footer">
+  {% render 'stem', style: 'top:-10px;left:-20px;width:70px' %}
+  {% render 'stem', type: 'rise', style: 'bottom:40px;right:-20px;width:70px', class: 'stem--delay' %}
+
+  <a href="{{ routes.root_url }}" class="footer__logo">{% render 'logo', variant: 'full', class: 'footer__logo-img' %}</a>
+
+  {%- if section.settings.text != blank -%}
+    <div class="footer__text rte">{{ section.settings.text }}</div>
+  {%- endif -%}
+
+  <nav class="footer__nav" aria-label="{{ 'sections.footer.label' | t }}">
+    {%- for link in linklists[section.settings.menu].links -%}
+      <a href="{{ link.url }}">{{ link.title | escape }}</a>
+    {%- endfor -%}
+    {%- if section.settings.show_policies -%}
+      {%- for policy in shop.policies -%}
+        {%- if policy != blank -%}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  </nav>
+
+  {% render 'social-icons' %}
+
+  {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+    <ul class="footer__payments" role="list" aria-label="{{ 'sections.footer.payment_methods' | t }}">
+      {%- for type in shop.enabled_payment_types -%}
+        <li>{{ type | payment_type_svg_tag: class: 'payment-icon' }}</li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  <p class="footer__legal">&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section-footer",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Footer menu", "default": "footer" },
+    { "type": "richtext", "id": "text", "label": "Short text", "default": "<p>Clothes for a brighter you.</p>" },
+    { "type": "checkbox", "id": "show_policies", "label": "Show policy links", "info": "Policies come from Settings → Policies", "default": true },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true }
+  ]
+}
+{% endschema %}

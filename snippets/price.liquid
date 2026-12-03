@@ -1,0 +1,40 @@
+{%- comment -%}
+  Renders a price.
+  Accepts:
+  - product: {Object}
+  - variant: {Object} optional, use a specific variant (product page)
+{%- endcomment -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  if variant
+    assign price = target.price
+    assign compare = target.compare_at_price
+  else
+    assign price = product.price
+    assign compare = product.compare_at_price
+  endif
+  if settings.currency_code_enabled
+    assign price_fmt = price | money_with_currency
+    assign compare_fmt = compare | money_with_currency
+  else
+    assign price_fmt = price | money
+    assign compare_fmt = compare | money
+  endif
+  assign on_sale = false
+  if compare > price
+    assign on_sale = true
+  endif
+-%}
+<div class="price{% if on_sale %} price--on-sale{% endif %}" data-price>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+    <span class="price__sale">{% if variant == blank and product.price_varies %}{{ 'products.product.from' | t }} {% endif %}{{ price_fmt }}</span>
+    <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_fmt }}</s>
+  {%- else -%}
+    <span class="price__regular">{% if variant == blank and product.price_varies %}{{ 'products.product.from' | t }} {% endif %}{{ price_fmt }}</span>
+  {%- endif -%}
+</div>
+{%- if variant and target.unit_price_measurement -%}
+  <p class="price__unit">{{ target.unit_price | money }}/{{ target.unit_price_measurement.reference_unit }}</p>
+{%- endif -%}

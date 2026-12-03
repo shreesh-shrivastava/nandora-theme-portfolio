@@ -1,0 +1,243 @@
+{%- liquid
+  assign form_id = 'ProductForm-' | append: section.id
+  assign current_variant = product.selected_or_first_available_variant
+  assign explicit_variant = product.selected_variant
+  assign size_index = -1
+  for option in product.options_with_values
+    assign oname = option.name | downcase
+    if oname contains 'size'
+      assign size_index = forloop.index0
+    endif
+  endfor
+  assign needs_choice = false
+  if product.has_only_default_variant == false and explicit_variant == nil and size_index >= 0
+    assign needs_choice = true
+  endif
+  assign wa = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-'
+-%}
+<section class="pdp" data-product data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-needs-choice="{{ needs_choice }}">
+
+  <div class="pdp__grid">
+    <div class="pdp__media">
+    <div class="pdp__gallery"{% if product.featured_media %} style="--gallery-ratio: {{ product.featured_media.aspect_ratio | default: settings.card_ratio }};"{% endif %}>
+      <a class="back-pill" href="{{ routes.all_products_collection_url }}" data-back>{% render 'icon', name: 'back' %} {{ 'general.back' | t }}</a>
+      <div class="slides" data-slides data-gallery>
+        {%- for media in product.media -%}
+          <div class="pdp__slide" data-media-id="{{ media.id }}"{% if media.media_type == 'image' %} data-zoom-src="{{ media | image_url: width: 2000 }}" data-zoom-alt="{{ media.alt | default: product.title | escape }}" role="button" tabindex="0" aria-label="{{ 'products.product.zoom' | t }}"{% endif %}>
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {%- liquid
+                  assign media_loading = 'lazy'
+                  assign media_priority = 'auto'
+                  if forloop.first
+                    assign media_loading = 'eager'
+                    assign media_priority = 'high'
+                  endif
+                  assign media_alt = media.alt | default: product.title
+                -%}
+                {{ media | image_url: width: 1600 | image_tag: widths: '450, 600, 800, 1000, 1300, 1600', sizes: '(min-width: 990px) 50vw, 100vw', loading: media_loading, fetchpriority: media_priority, alt: media_alt }}
+              {%- when 'video' -%}
+                {{ media | video_tag: controls: true, playsinline: true, muted: true, image_size: '1100x' }}
+              {%- when 'external_video' -%}
+                {{ media | external_video_tag: loading: 'lazy' }}
+              {%- else -%}
+                {{ media | media_tag }}
+            {%- endcase -%}
+          </div>
+        {%- else -%}
+          <div class="pdp__slide">{{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+        {%- endfor -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="dots" data-dots aria-hidden="true">
+          {%- for media in product.media -%}<i{% if forloop.first %} class="on"{% endif %}></i>{%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+      {% render 'stem', class: 'pdp__stem stem--slow' %}
+    </div>
+
+    <dialog class="lightbox" data-lightbox aria-label="{{ product.title | escape }}">
+      <div class="lightbox__track" data-lightbox-track></div>
+      <p class="lightbox__count" data-lightbox-count aria-live="polite"></p>
+      <button type="button" class="ibtn lightbox__close" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">{% render 'icon', name: 'close' %}</button>
+      <p class="lightbox__hint">{{ 'products.product.zoom_hint' | t }}</p>
+    </dialog>
+
+    <div class="pdp__info">
+      {%- form 'product', product, id: form_id, class: 'pdp__form', novalidate: 'novalidate', data-product-form: 'true' -%}
+        <input type="hidden" name="id" value="{% unless needs_choice %}{{ current_variant.id }}{% endunless %}" data-variant-id>
+        <input type="hidden" name="quantity" value="1" data-qty-hidden>
+      {%- endform -%}
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'title' -%}
+            <h1 class="pdp__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+
+          {%- when 'price' -%}
+            <div class="pdp__price" data-pdp-price {{ block.shopify_attributes }}>
+              {% render 'price', product: product, variant: current_variant %}
+            </div>
+            {%- if cart.taxes_included -%}<p class="pdp__tax">{{ 'products.product.tax_included' | t }}</p>{%- endif -%}
+
+          {%- when 'swatches' -%}
+            <div {{ block.shopify_attributes }}>{% render 'swatches', product: product, style: 'pdp' %}</div>
+
+          {%- when 'variant_picker' -%}
+            {%- unless product.has_only_default_variant -%}
+              <div class="variants" data-variant-picker {{ block.shopify_attributes }}>
+                {%- for option in product.options_with_values -%}
+                  {%- assign option_index = forloop.index0 -%}
+                  <fieldset class="variants__option" data-option-fieldset>
+                    <legend class="opt-label">
+                      {{ option.name | escape }}
+                      <b data-option-value="{{ option_index }}">{% unless needs_choice and option_index == size_index %}{{ option.selected_value | escape }}{% endunless %}</b>
+                      {%- if option_index == size_index and block.settings.size_guide_page != blank -%}
+                        <button type="button" class="link" data-open-dialog="SizeGuide-{{ section.id }}">{{ 'products.product.size_guide' | t }}</button>
+                      {%- endif -%}
+                    </legend>
+                    <div class="sizes" data-option-row>
+                      {%- for value in option.values -%}
+                        {%- assign input_id = section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0 -%}
+                        <input type="radio" class="size-input" id="{{ input_id }}" name="{{ section.id }}-option-{{ option_index }}" value="{{ value | escape }}" data-option-index="{{ option_index }}"
+                          {% if option.selected_value == value %}{% unless needs_choice and option_index == size_index %}checked{% endunless %}{% endif %}>
+                        <label class="size" for="{{ input_id }}">{{ value | escape }}</label>
+                      {%- endfor -%}
+                    </div>
+                  </fieldset>
+                {%- endfor -%}
+              </div>
+              {%- if block.settings.size_guide_page != blank -%}
+                <dialog class="sheet" id="SizeGuide-{{ section.id }}" aria-label="{{ 'products.product.size_guide' | t }}">
+                  <div class="sheet__handle" aria-hidden="true"></div>
+                  <div class="sheet__head">
+                    <h2 class="sheet__title">{{ block.settings.size_guide_page.title | escape }}</h2>
+                    <button type="button" class="ibtn" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">{% render 'icon', name: 'close' %}</button>
+                  </div>
+                  <div class="sheet__body rte">{{ block.settings.size_guide_page.content }}</div>
+                </dialog>
+              {%- endif -%}
+            {%- endunless -%}
+
+          {%- when 'quantity' -%}
+            <div class="qty-field" {{ block.shopify_attributes }}>
+              <p class="opt-label">{{ 'products.product.quantity' | t }}</p>
+              <div class="qty" data-qty>
+                <button type="button" class="qty__btn" data-qty-step="-1" aria-label="{{ 'products.product.decrease' | t }}">{% render 'icon', name: 'minus' %}</button>
+                <input class="qty__input" type="number" value="1" min="1" max="20" inputmode="numeric" aria-label="{{ 'products.product.quantity' | t }}" data-qty-input>
+                <button type="button" class="qty__btn" data-qty-step="1" aria-label="{{ 'products.product.increase' | t }}">{% render 'icon', name: 'plus' %}</button>
+              </div>
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <p class="form-error" data-form-error role="alert" hidden></p>
+            <div class="buybar" {{ block.shopify_attributes }}>
+              {%- if settings.show_wishlist -%}
+                <button type="button" class="heart heart--bar" data-wishlist="{{ product.handle }}" aria-pressed="false" aria-label="{{ 'general.wishlist.save' | t: product: product.title | escape }}">{% render 'icon', name: 'heart' %}</button>
+              {%- endif -%}
+              <button type="submit" form="{{ form_id }}" name="add" class="pill pill--rose buybar__add" data-add-button
+                {% unless current_variant.available %}{% unless needs_choice %}disabled{% endunless %}{% endunless %}>
+                <span data-add-text>
+                  {%- if needs_choice -%}{{ 'products.product.select_size' | t }}{%- elsif current_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                </span>
+              </button>
+            </div>
+            {%- if block.settings.show_dynamic_checkout -%}
+              <div class="pdp__dynamic{% if needs_choice %} is-blocked{% endif %}" data-dynamic-checkout>
+                {%- form 'product', product, class: 'dynamic-form', data-dynamic-form: 'true' -%}
+                  <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id-dynamic>
+                  {{ form | payment_button }}
+                {%- endform -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'whatsapp' -%}
+            {%- if wa != blank -%}
+              {%- liquid
+                assign full_url = request.origin | append: product.url
+                assign wa_msg = 'products.product.whatsapp_message' | t: product: product.title, url: full_url
+              -%}
+              <a class="pill pill--line pill--small pdp__wa" href="https://wa.me/{{ wa | url_encode }}?text={{ wa_msg | url_encode }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+                {% render 'icon', name: 'whatsapp' %} {{ 'products.product.whatsapp' | t }}
+              </a>
+            {%- endif -%}
+
+          {%- when 'description' -%}
+            {%- if product.description != blank -%}
+              <details class="acc" open {{ block.shopify_attributes }}>
+                <summary>{{ 'products.product.description' | t }} {% render 'icon', name: 'plus' %}</summary>
+                <div class="rte">{{ product.description }}</div>
+              </details>
+            {%- endif -%}
+
+          {%- when 'collapsible' -%}
+            {%- if block.settings.content != blank or block.settings.page != blank -%}
+              <details class="acc" {{ block.shopify_attributes }}>
+                <summary>{{ block.settings.heading | escape }} {% render 'icon', name: 'plus' %}</summary>
+                <div class="rte">
+                  {{ block.settings.content }}
+                  {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+                </div>
+              </details>
+            {%- endif -%}
+
+          {%- when 'text' -%}
+            <div class="pdp__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <script type="application/json" data-product-json>
+    {
+      "variants": {{ product.variants | json }},
+      "options": {{ product.options | json }},
+      "sizeIndex": {{ size_index }}
+    }
+  </script>
+</section>
+
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "Product page",
+  "class": "section-main-product",
+  "blocks": [
+    { "type": "@app" },
+    { "type": "title", "name": "Title", "limit": 1 },
+    { "type": "price", "name": "Price", "limit": 1 },
+    { "type": "swatches", "name": "Colour swatches", "limit": 1 },
+    {
+      "type": "variant_picker", "name": "Size / options", "limit": 1,
+      "settings": [
+        { "type": "page", "id": "size_guide_page", "label": "Size guide page", "info": "Create a page in Online Store → Pages with her size chart" }
+      ]
+    },
+    { "type": "quantity", "name": "Quantity", "limit": 1 },
+    {
+      "type": "buy_buttons", "name": "Add to bag", "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show 'Buy it now' button", "default": false }
+      ]
+    },
+    { "type": "whatsapp", "name": "Ask on WhatsApp", "limit": 1 },
+    { "type": "description", "name": "Description", "limit": 1 },
+    {
+      "type": "collapsible", "name": "Collapsible tab",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping & returns" },
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "page", "id": "page", "label": "Or show a page's content" }
+      ]
+    },
+    { "type": "text", "name": "Text", "settings": [{ "type": "richtext", "id": "text", "label": "Text" }] }
+  ]
+}
+{% endschema %}

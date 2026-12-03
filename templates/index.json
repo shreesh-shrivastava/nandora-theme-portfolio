@@ -1,0 +1,214 @@
+{
+  "sections": {
+    "hero": {
+      "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/IMG_2087.png",
+        "focal": "50% 35%",
+        "eyebrow": "Clothes for a brighter you",
+        "heading": "Dressed for *every mood*",
+        "text": "An outfit that lands the compliment before you say hello.",
+        "button_label": "",
+        "button_link": "",
+        "height": "tall",
+        "leaf_shadows": true
+      }
+    },
+    "chips": {
+      "type": "mood-chips",
+      "blocks": {
+        "c1": {
+          "type": "chip",
+          "settings": {
+            "label": "Coffee Date",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "c2": {
+          "type": "chip",
+          "settings": {
+            "label": "Weekend Plans",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "c3": {
+          "type": "chip",
+          "settings": {
+            "label": "Girls' Night",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "c4": {
+          "type": "chip",
+          "settings": {
+            "label": "Just Because",
+            "collection": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {
+        "label": "Shop by mood"
+      }
+    },
+    "new_edit": {
+      "type": "featured-collection",
+      "settings": {
+        "kicker": "Just landed",
+        "heading": "The New *Edit*",
+        "collection": "",
+        "products_to_show": 6,
+        "show_view_all": true
+      }
+    },
+    "moods": {
+      "type": "mood-swipers",
+      "blocks": {
+        "m1": {
+          "type": "mood",
+          "settings": {
+            "label": "Coffee Date",
+            "collection": "",
+            "link": "shopify://collections/shirts"
+          }
+        },
+        "m2": {
+          "type": "mood",
+          "settings": {
+            "label": "Weekend Plans",
+            "collection": "",
+            "link": "shopify://collections/co-ord-sets"
+          }
+        },
+        "m3": {
+          "type": "mood",
+          "settings": {
+            "label": "Girls' Night",
+            "collection": "",
+            "link": "shopify://collections/frontpage"
+          }
+        },
+        "m4": {
+          "type": "mood",
+          "settings": {
+            "label": "Just Because",
+            "collection": "",
+            "link": "shopify://collections/dresses"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "settings": {
+        "kicker": "Shop by mood",
+        "heading": "Where are you *off to?*",
+        "autoplay_seconds": 2.5,
+        "max_products": 12
+      }
+    },
+    "story": {
+      "type": "brand-story",
+      "settings": {
+        "text": "Easy, pretty pieces made to make every day feel a little *brighter*.",
+        "button_label": "Our story",
+        "button_link": ""
+      }
+    },
+    "instagram": {
+      "type": "instagram-strip",
+      "settings": {
+        "kicker": "On Instagram",
+        "image_1": "shopify://shop_images/IMG_1133.heic",
+        "image_2": "shopify://shop_images/IMG_0467_JPG.jpg",
+        "image_3": "shopify://shop_images/IMG_1095.heic",
+        "button_label": "Follow us"
+      }
+    },
+    "whatsapp": {
+      "type": "whatsapp-band",
+      "settings": {
+        "heading": "Prefer to shop on *WhatsApp?*",
+        "text": "Browse the full catalogue and order in chat.",
+        "button_label": "Open catalogue"
+      }
+    },
+    "trust": {
+      "type": "trust-badges",
+      "blocks": {
+        "t1": {
+          "type": "badge",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure checkout",
+            "text": "UPI & cards"
+          }
+        },
+        "t2": {
+          "type": "badge",
+          "settings": {
+            "icon": "chat",
+            "title": "Help on",
+            "text": "WhatsApp"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2"
+      ],
+      "settings": {
+        "label": "Why shop with us"
+      }
+    },
+    "reels": {
+      "type": "reels",
+      "settings": {
+        "kicker": "Watch & shop",
+        "heading": "Nandora in *motion*"
+      },
+      "blocks": {
+        "r1": {
+          "type": "reel",
+          "settings": {}
+        },
+        "r2": {
+          "type": "reel",
+          "settings": {}
+        },
+        "r3": {
+          "type": "reel",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "chips",
+    "new_edit",
+    "moods",
+    "story",
+    "reels",
+    "instagram",
+    "whatsapp",
+    "trust"
+  ]
+}

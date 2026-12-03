@@ -1,0 +1,24 @@
+<section class="story" id="{{ section.id }}">
+  {% render 'stem', style: 'top:0;right:-10px;width:80px', class: 'stem--slow' %}
+  <div class="story__mark reveal">{% render 'logo', variant: 'mark' %}</div>
+  {%- if section.settings.text != blank -%}
+    <p class="story__text reveal">{% render 'heading', text: section.settings.text %}</p>
+  {%- endif -%}
+  <div class="divider" aria-hidden="true">{% render 'sprig' %}</div>
+  {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+    <a class="pill pill--line reveal" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Brand story",
+  "class": "section-story",
+  "settings": [
+    { "type": "textarea", "id": "text", "label": "Text", "info": "Put *asterisks* around words to make them italic", "default": "Easy, pretty pieces made to make every day feel a little *brighter*." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Our story" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Brand story" }]
+}
+{% endschema %}

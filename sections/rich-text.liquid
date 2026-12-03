@@ -1,0 +1,35 @@
+<section class="rich-text sec{% if section.settings.surface %} rich-text--surface{% endif %}">
+  <div class="wrap wrap--narrow rich-text__inner">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'heading' -%}
+          <h2 class="h2" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+        {%- when 'text' -%}
+          <div class="rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+        {%- when 'button' -%}
+          {%- if block.settings.label != blank -%}
+            <a class="pill pill--rose" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+          {%- endif -%}
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Rich text",
+  "class": "section-rich-text",
+  "settings": [
+    { "type": "checkbox", "id": "surface", "label": "Use secondary background", "default": true }
+  ],
+  "blocks": [
+    { "type": "heading", "name": "Heading", "limit": 2, "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Slow fashion, made well" }] },
+    { "type": "text", "name": "Text", "settings": [{ "type": "richtext", "id": "text", "label": "Text", "default": "<p>Every Nandora piece is made in small batches with care for the people who make it and the planet we share.</p>" }] },
+    { "type": "button", "name": "Button", "limit": 1, "settings": [
+      { "type": "text", "id": "label", "label": "Label", "default": "Explore the collection" },
+      { "type": "url", "id": "link", "label": "Link" }
+    ] }
+  ],
+  "presets": [{ "name": "Rich text", "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }] }]
+}
+{% endschema %}

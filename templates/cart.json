@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {
+        "show_note": true,
+        "show_additional_buttons": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

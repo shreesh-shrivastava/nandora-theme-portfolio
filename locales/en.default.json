@@ -1,0 +1,164 @@
+{
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "close": "Close"
+  },
+  "general": {
+    "search": {
+      "search": "Search",
+      "placeholder": "Search co-ords, shirts, dresses…",
+      "submit": "Search",
+      "title": "Search",
+      "results_count": {
+        "one": "{{ count }} result for “{{ terms }}”",
+        "other": "{{ count }} results for “{{ terms }}”"
+      },
+      "no_results": "No results found. Try a different word or browse our collections."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "cart": {
+      "title": "Your bag",
+      "added": "Added to your bag",
+      "view": "View full bag",
+      "checkout": "Checkout securely",
+      "empty": "Your bag is feeling a little light.",
+      "continue": "Start shopping",
+      "quantity": "Quantity",
+      "remove": "Remove",
+      "update": "Update bag",
+      "note": "Order note (optional)",
+      "subtotal": "Subtotal",
+      "taxes_included": "Taxes included. Shipping calculated at checkout.",
+      "taxes_excluded": "Taxes and shipping calculated at checkout."
+    },
+    "tagline": "Clothes for a brighter you",
+    "back": "Back",
+    "whatsapp_chat": "Chat with us on WhatsApp",
+    "whatsapp_catalogue": "WhatsApp catalogue",
+    "wishlist": {
+      "title": "Wishlist",
+      "kicker": "Saved for later",
+      "save": "Save {{ product }} to wishlist",
+      "saved": "Saved to your wishlist",
+      "removed": "Removed from your wishlist",
+      "empty": "No favourites yet — tap the ♡ on anything you love.",
+      "noscript": "Please turn on JavaScript to see your wishlist."
+    }
+  },
+  "sections": {
+    "announcement": {
+      "label": "Announcement"
+    },
+    "header": {
+      "menu": "Menu",
+      "cart": "Bag"
+    },
+    "footer": {
+      "label": "Footer",
+      "payment_methods": "Payment methods accepted"
+    },
+    "newsletter": {
+      "label": "Email address",
+      "button": "Subscribe",
+      "success": "Thank you for subscribing!"
+    },
+    "featured_collection": {
+      "view_all": "View all"
+    },
+    "reels": {
+      "open": "Play reel",
+      "sound": "Sound on/off",
+      "shop": "Shop this look",
+      "on_instagram": "View on Instagram",
+      "empty": "Add a video to this reel"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to bag",
+      "sold_out": "Sold out",
+      "unavailable": "Unavailable",
+      "add_error": "Sorry, we couldn’t add this to your bag. Please try again.",
+      "on_sale": "Sale",
+      "sale_price": "Sale price",
+      "regular_price": "Regular price",
+      "from": "From",
+      "placeholder_title": "Product name",
+      "tax_included": "Inclusive of all taxes",
+      "size_guide": "Size guide",
+      "quantity": "Quantity",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "whatsapp": "Ask about this on WhatsApp",
+      "whatsapp_message": "Hi Nandora! I have a question about {{ product }} — {{ url }}",
+      "new": "New",
+      "pick_option": "Please choose a size",
+      "select_size": "Select a size",
+      "quick_add": "Add {{ product }} to bag",
+      "choose_options": "Choose options for {{ product }}",
+      "colour": "Colour",
+      "description": "Description",
+      "zoom": "Open photo",
+      "zoom_hint": "Pinch or double-tap to zoom"
+    },
+    "facets": {
+      "sort_by": "Sort by",
+      "apply": "Apply",
+      "from": "From",
+      "to": "To",
+      "remove": "Remove filter",
+      "clear_all": "Clear all",
+      "no_results": "No products match these filters.",
+      "product_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "filter": "Filter",
+      "collection": "Collection"
+    }
+  },
+  "customer": {
+    "account": "Account",
+    "log_in": "Log in"
+  },
+  "templates": {
+    "404": {
+      "title": "Page not found",
+      "subtext": "The page you’re looking for doesn’t exist or has moved."
+    },
+    "collections": {
+      "title": "Collections"
+    },
+    "contact": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone number",
+      "order": "Order number (if any)",
+      "message": "Message",
+      "send": "Send message",
+      "success": "Thanks for writing to us. We’ll get back to you within 1–2 business days."
+    },
+    "blog": {
+      "back": "Back to journal"
+    },
+    "password": {
+      "notify": "Notify me",
+      "owner": "Store owner? Enter password",
+      "password": "Password",
+      "enter": "Enter",
+      "error": "Incorrect password."
+    },
+    "gift_card": {
+      "title": "Your gift card",
+      "heading": "Here’s your {{ value }} gift card",
+      "balance": "Balance",
+      "expired": "This gift card is no longer valid",
+      "code": "Gift card code",
+      "shop": "Start shopping"
+    }
+  }
+}

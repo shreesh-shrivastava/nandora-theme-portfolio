@@ -1,0 +1,117 @@
+{%- assign menu = linklists[section.settings.menu] -%}
+<header class="header" data-header>
+  <button type="button" class="ibtn" data-open-dialog="MenuDrawer" aria-label="{{ 'sections.header.menu' | t }}" aria-controls="MenuDrawer">
+    {% render 'icon', name: 'menu' %}
+  </button>
+
+  {%- if request.page_type == 'index' -%}<h1 class="header__logo">{%- else -%}<div class="header__logo">{%- endif -%}
+    <a href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">{% render 'logo', variant: 'header' %}</a>
+  {%- if request.page_type == 'index' -%}</h1>{%- else -%}</div>{%- endif -%}
+
+  <div class="header__right">
+    <button type="button" class="ibtn" data-open-dialog="SearchDialog" aria-label="{{ 'general.search.search' | t }}" aria-controls="SearchDialog">
+      {% render 'icon', name: 'search' %}
+    </button>
+    <a href="{{ routes.cart_url }}" class="ibtn" data-open-cart aria-label="{{ 'sections.header.cart' | t }}">
+      {% render 'icon', name: 'bag' %}
+      <span class="count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+    </a>
+  </div>
+</header>
+<div class="header-spacer{% if section.settings.overlay_home and request.page_type == 'index' %} header-spacer--none{% endif %}" aria-hidden="true"></div>
+
+{%- comment -%} Menu drawer {%- endcomment -%}
+<dialog class="drawer drawer--left" id="MenuDrawer" aria-label="{{ 'sections.header.menu' | t }}">
+  <div class="drawer__inner">
+    <div class="drawer__head">
+      <a href="{{ routes.root_url }}" class="drawer__logo">{% render 'logo', variant: 'header' %}</a>
+      <button type="button" class="ibtn" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">{% render 'icon', name: 'close' %}</button>
+    </div>
+    <nav class="menu" aria-label="{{ 'sections.header.menu' | t }}">
+      {%- for link in menu.links -%}
+        {%- if link.links != blank -%}
+          <p class="menu__label">{{ link.title | escape }}</p>
+          {%- for child in link.links -%}
+            <a href="{{ child.url }}" class="menu__link{% if child.active %} is-active{% endif %}">{% render 'heading', text: child.title %}</a>
+          {%- endfor -%}
+        {%- else -%}
+          <a href="{{ link.url }}" class="menu__link{% if link.active %} is-active{% endif %}">{% render 'heading', text: link.title %}</a>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if section.settings.wishlist_page != blank -%}
+        <a href="{{ section.settings.wishlist_page.url }}" class="menu__link menu__link--small">{% render 'icon', name: 'heart' %} {{ 'general.wishlist.title' | t }}</a>
+      {%- endif -%}
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="menu__link menu__link--small">{% render 'icon', name: 'account' %} {% if customer %}{{ 'customer.account' | t }}{% else %}{{ 'customer.log_in' | t }}{% endif %}</a>
+      {%- endif -%}
+    </nav>
+    <div class="drawer__foot">
+      {%- if settings.whatsapp_catalogue != blank -%}
+        <a class="pill pill--rose pill--full" href="{{ settings.whatsapp_catalogue }}" target="_blank" rel="noopener">{% render 'icon', name: 'whatsapp' %} {{ 'general.whatsapp_catalogue' | t }}</a>
+      {%- endif -%}
+      {%- if settings.instagram_url != blank -%}
+        <a class="pill pill--line pill--full" href="{{ settings.instagram_url }}" target="_blank" rel="noopener">{% render 'icon', name: 'instagram' %} @{{ settings.instagram_handle | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+  {% render 'stem', type: 'rise', style: 'right:-16px;bottom:160px;width:80px', class: 'stem--back' %}
+</dialog>
+
+{%- comment -%} Search {%- endcomment -%}
+<dialog class="search-dialog" id="SearchDialog" aria-label="{{ 'general.search.search' | t }}">
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search-dialog__form">
+    <label for="HeaderSearch" class="vh">{{ 'general.search.search' | t }}</label>
+    {% render 'icon', name: 'search' %}
+    <input id="HeaderSearch" type="search" name="q" placeholder="{{ 'general.search.placeholder' | t }}" autocomplete="off" enterkeyhint="search">
+    <input type="hidden" name="type" value="product">
+    <input type="hidden" name="options[prefix]" value="last">
+    <button type="button" class="ibtn" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">{% render 'icon', name: 'close' %}</button>
+  </form>
+  {%- if section.settings.search_suggestions != blank -%}
+    <div class="search-dialog__chips">
+      {%- assign suggestions = section.settings.search_suggestions | split: ',' -%}
+      {%- for s in suggestions -%}
+        {%- assign term = s | strip -%}
+        {%- if term != blank -%}
+          <a class="chip" href="{{ routes.search_url }}?q={{ term | url_encode }}&type=product">{{ term | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</dialog>
+
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign same_as = ''
+    if settings.instagram_url != blank
+      assign same_as = same_as | append: settings.instagram_url | append: '||'
+    endif
+    if settings.facebook_url != blank
+      assign same_as = same_as | append: settings.facebook_url | append: '||'
+    endif
+    assign same_as_list = same_as | split: '||'
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "logo": {{ 'nandora-logo-full.png' | asset_url | prepend: 'https:' | json }},
+      "sameAs": {{ same_as_list | json }},
+      "url": {{ request.origin | append: routes.root_url | json }}
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu", "info": "Menu items with sub-items show as a labelled group, e.g. 'Shop by mood' → Coffee Date, Weekend Plans…" },
+    { "type": "checkbox", "id": "overlay_home", "label": "Float header over the homepage banner", "default": true },
+    { "type": "page", "id": "wishlist_page", "label": "Wishlist page", "info": "Create a page called Wishlist using the template 'page.wishlist', then pick it here" },
+    { "type": "text", "id": "search_suggestions", "label": "Search suggestions", "info": "Comma separated", "default": "Co-ord sets, Shirts, Dresses, Tops" }
+  ]
+}
+{% endschema %}

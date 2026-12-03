@@ -1,0 +1,43 @@
+<section class="main-search sec">
+  <div class="wrap">
+    <h1 class="h1">{{ 'general.search.title' | t }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-form search-form--page">
+      <label for="SearchPage" class="visually-hidden">{{ 'general.search.search' | t }}</label>
+      <input id="SearchPage" class="input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search.placeholder' | t }}">
+      <input type="hidden" name="options[prefix]" value="last">
+      <input type="hidden" name="type" value="product">
+      <button type="submit" class="pill pill--rose">{{ 'general.search.submit' | t }}</button>
+    </form>
+
+    {%- if search.performed -%}
+      {%- paginate search.results by 24 -%}
+        {%- assign safe_terms = search.terms | escape -%}
+        <p class="main-search__count">{{ 'general.search.results_count' | t: count: search.results_count, terms: safe_terms }}</p>
+        {%- if search.results_count == 0 -%}
+          <div class="empty"><p>{{ 'general.search.no_results' | t }}</p></div>
+        {%- else -%}
+          <ul class="grid" role="list">
+            {%- for item in search.results -%}
+              {%- if item.object_type == 'product' -%}
+                <li>{% render 'product-card', product: item %}</li>
+              {%- else -%}
+                <li class="search-result-text">
+                  <a href="{{ item.url }}" class="card__title">{{ item.title | escape }}</a>
+                  <p>{{ item.content | strip_html | truncatewords: 20 }}</p>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {% render 'pagination', paginate: paginate %}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "class": "section-main-search"
+}
+{% endschema %}

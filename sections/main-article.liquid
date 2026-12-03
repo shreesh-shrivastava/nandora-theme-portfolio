@@ -1,0 +1,15 @@
+<article class="article sec">
+  <div class="wrap wrap--narrow">
+    <p class="eyebrow">{{ article.published_at | time_tag: format: 'date' }}</p>
+    <h1 class="h1">{{ article.title | escape }}</h1>
+    {%- if article.image -%}
+      <div class="article__media">{{ article.image | image_url: width: 1600 | image_tag: widths: '750, 1100, 1600', sizes: '(min-width: 990px) 800px, 100vw', alt: article.title }}</div>
+    {%- endif -%}
+    <div class="rte">{{ article.content }}</div>
+    <a href="{{ blog.url }}" class="link-underline">&larr; {{ 'templates.blog.back' | t }}</a>
+  </div>
+</article>
+
+{% schema %}
+{ "name": "Blog post", "class": "section-main-article" }
+{% endschema %}

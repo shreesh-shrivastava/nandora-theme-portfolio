@@ -1,0 +1,46 @@
+<section class="contact sec">
+  <div class="wrap wrap--narrow">
+    {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- form 'contact', id: 'ContactForm', class: 'contact__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-message form-message--success" role="status">{{ 'templates.contact.success' | t }}</p>
+      {%- elsif form.errors -%}
+        <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+      <div class="contact__row">
+        <div class="field">
+          <label for="ContactName">{{ 'templates.contact.name' | t }}</label>
+          <input class="input" type="text" id="ContactName" name="contact[name]" autocomplete="name" value="{{ form.name | escape }}" maxlength="100">
+        </div>
+        <div class="field">
+          <label for="ContactEmail">{{ 'templates.contact.email' | t }} <span aria-hidden="true">*</span></label>
+          <input class="input" type="email" id="ContactEmail" name="contact[email]" autocomplete="email" value="{{ form.email | escape }}" required aria-required="true" maxlength="200">
+        </div>
+      </div>
+      <div class="field">
+        <label for="ContactPhone">{{ 'templates.contact.phone' | t }}</label>
+        <input class="input" type="tel" id="ContactPhone" name="contact[phone]" autocomplete="tel" value="{{ form.phone | escape }}" pattern="[0-9\-\+\s]*" maxlength="20">
+      </div>
+      <div class="field">
+        <label for="ContactOrder">{{ 'templates.contact.order' | t }}</label>
+        <input class="input" type="text" id="ContactOrder" name="contact[order_number]" maxlength="30">
+      </div>
+      <div class="field">
+        <label for="ContactBody">{{ 'templates.contact.message' | t }} <span aria-hidden="true">*</span></label>
+        <textarea class="input" rows="6" id="ContactBody" name="contact[body]" required aria-required="true" maxlength="3000">{{ form.body | escape }}</textarea>
+      </div>
+      <button type="submit" class="pill pill--rose">{{ 'templates.contact.send' | t }}</button>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "class": "section-contact-form",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Write to us" }
+  ],
+  "presets": [{ "name": "Contact form" }]
+}
+{% endschema %}
