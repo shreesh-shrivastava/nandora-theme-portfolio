@@ -2,7 +2,7 @@
   Star rating from Shopify's standard review metafields (filled in by review apps like Judge.me).
   Accepts:
   - product: {Object}
-  - link: {Boolean} link to the reviews section on the page
+  - link: {Boolean} product page: link to the reviews section and show how many reviews
 {%- endcomment -%}
 {%- liquid
   assign r = product.metafields.reviews.rating.value
@@ -16,6 +16,6 @@
   {%- if link -%}<a class="rating" href="#Reviews" data-scroll-reviews>{%- else -%}<span class="rating">{%- endif -%}
     <span class="rating__stars" style="--pct: {{ pct }}%" role="img" aria-label="{{ 'products.reviews.stars_label' | t: rating: r.rating, max: max }}"></span>
     <span class="rating__value">{{ r.rating | round: 1 }}</span>
-    <span class="rating__count">({{ n }})</span>
+    {%- if link -%}<span class="rating__count">{{ 'products.reviews.count' | t: count: n }}</span>{%- endif -%}
   {%- if link -%}</a>{%- else -%}</span>{%- endif -%}
 {%- endif -%}

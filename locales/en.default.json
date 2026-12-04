@@ -133,7 +133,11 @@
       "verify_sub": "Sign in to write a review. Only signed-in customers can review, so every review here is real.",
       "sign_in": "Sign in",
       "empty": "No reviews yet.",
-      "setup_note": "Install the Judge.me app, then click 'Add block' in this section and choose its Review widget."
+      "setup_note": "Install the Judge.me app, then click 'Add block' in this section and choose its Review widget.",
+      "count": {
+        "one": "({{ count }} review)",
+        "other": "({{ count }} reviews)"
+      }
     }
   },
   "customer": {

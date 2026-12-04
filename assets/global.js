@@ -1012,6 +1012,30 @@
     reelHub.open(parseInt(card.getAttribute('data-index'), 10) || 0);
   });
 
+  /* ---------------- Reviews: tapping the stars glides down to the reviews ---------------- */
+  function glideTo(el, ms) {
+    if (!el) return;
+    var head = header ? header.offsetHeight + 24 : 80;
+    var start = window.scrollY, end = el.getBoundingClientRect().top + start - head;
+    if (reduceMotion) { window.scrollTo(0, end); return; }
+    var root = document.documentElement, prev = root.style.scrollBehavior, t0 = null;
+    root.style.scrollBehavior = 'auto';
+    function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / ms);
+      window.scrollTo(0, start + (end - start) * ease(k));
+      if (k < 1) requestAnimationFrame(step); else root.style.scrollBehavior = prev;
+    }
+    requestAnimationFrame(step);
+  }
+  on(document, 'click', function (e) {
+    var a = e.target.closest('[data-scroll-reviews]'); if (!a) return;
+    var target = document.getElementById('Reviews'); if (!target) return;
+    e.preventDefault();
+    glideTo(target, 900);
+  });
+
   /* ---------------- Reviews: our "Write a review" opens the review app's form ---------------- */
   on(document, 'click', function (e) {
     var w = e.target.closest('[data-write-review]'); if (!w) return;
