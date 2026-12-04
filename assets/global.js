@@ -881,6 +881,26 @@
 
     b.classList.add('is-dragging'); b.hidden = false; settle(); void b.offsetWidth; b.classList.remove('is-dragging');
     on(window, 'resize', settle);
+    // Cycle through every reel: a few seconds of each, then the next one
+    var list = [];
+    try { list = JSON.parse(b.getAttribute('data-previews') || '[]'); } catch (e) { list = []; }
+    var at = 0, PREVIEW_MS = 4500, swapTimer = null;
+    function nextPreview() {
+      clearTimeout(swapTimer);
+      if (list.length < 2 || video.paused && document.hidden) return;
+      at = (at + 1) % list.length;
+      video.poster = list[at].poster || '';
+      video.src = list[at].src;
+      quietPlay(video);
+    }
+    if (list.length > 1) {
+      video.loop = false;
+      video.removeAttribute('loop');
+      on(video, 'playing', function () { clearTimeout(swapTimer); swapTimer = setTimeout(nextPreview, PREVIEW_MS); });
+      on(video, 'pause', function () { clearTimeout(swapTimer); });
+      on(video, 'ended', nextPreview);
+      on(video, 'error', function () { setTimeout(nextPreview, 600); });
+    }
     quietPlay(video);
     on(document, 'visibilitychange', function () { if (document.hidden) video.pause(); else if (!document.body.classList.contains('has-dialog')) quietPlay(video); });
 
@@ -940,7 +960,7 @@
     on(openBtn, 'click', function (e) {
       e.preventDefault();
       if (dragged || held) { dragged = false; held = false; return; }
-      api.open(0);
+      api.open(list.length ? list[at].index : 0); // open the reel showing in the bubble
     });
   }
 
@@ -992,6 +1012,17 @@
     reelHub.open(parseInt(card.getAttribute('data-index'), 10) || 0);
   });
 
+  /* ---------------- Reviews: our "Write a review" opens the review app's form ---------------- */
+  on(document, 'click', function (e) {
+    var w = e.target.closest('[data-write-review]'); if (!w) return;
+    e.preventDefault();
+    var box = w.closest('[data-reviews]');
+    var appBtn = box && $('.jdgm-write-rev-link, [data-write-review-app]', box);
+    if (appBtn) appBtn.click();
+    var form = box && $('.jdgm-form-wrapper, .jdgm-form', box);
+    (form || $('.reviews__app', box) || box).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+
   /* ---------------- Product photo viewer: tap to open, pinch / double-tap to zoom ---------------- */
   function initLightbox(section) {
     var box = $('[data-lightbox]', section);
@@ -1024,7 +1055,8 @@
     on(box, 'close', function () { track.innerHTML = ''; box.classList.remove('is-zoomed'); });
 
     function zoomable(slide, img) {
-      var st = { s: 1, x: 0, y: 0 }, pinch = null, pan = null, lastTap = 0;
+      var st = { s: 1, x: 0, y: 0 }, pinch = null, pan = null;
+      var tap = null, lastTap = null, lastTouchToggle = 0;
       function apply(anim) {
         img.style.transition = anim ? 'transform .25s ease' : 'none';
         img.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.s + ')';
@@ -1033,8 +1065,10 @@
         slide.classList.toggle('is-zoomed', zoomed);
       }
       function clamp() {
+        // Limit panning to the photo's own edges, so you can't drag it off into empty space
         var r = slide.getBoundingClientRect();
-        var maxX = (r.width * (st.s - 1)) / 2, maxY = (r.height * (st.s - 1)) / 2;
+        var w = img.offsetWidth || r.width, h = img.offsetHeight || r.height;
+        var maxX = Math.max(0, (w * st.s - r.width) / 2), maxY = Math.max(0, (h * st.s - r.height) / 2);
         st.x = Math.max(-maxX, Math.min(maxX, st.x)); st.y = Math.max(-maxY, Math.min(maxY, st.y));
         if (st.s <= 1) { st.s = 1; st.x = 0; st.y = 0; }
       }
@@ -1049,6 +1083,9 @@
       function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
 
       on(slide, 'touchstart', function (e) {
+        if (e.touches.length === 1) {
+          tap = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), ok: true };
+        } else if (tap) { tap.ok = false; }
         if (e.touches.length === 2) {
           pinch = { d: dist(e.touches), s: st.s, cx: (e.touches[0].clientX + e.touches[1].clientX) / 2, cy: (e.touches[0].clientY + e.touches[1].clientY) / 2, x: st.x, y: st.y };
           pan = null;
@@ -1057,6 +1094,8 @@
         }
       }, { passive: true });
       on(slide, 'touchmove', function (e) {
+        if (tap && tap.ok && e.touches.length === 1 &&
+            (Math.abs(e.touches[0].clientX - tap.x) > 10 || Math.abs(e.touches[0].clientY - tap.y) > 10)) tap.ok = false;
         if (pinch && e.touches.length === 2) {
           e.preventDefault();
           var ns = Math.max(1, Math.min(4, pinch.s * dist(e.touches) / pinch.d));
@@ -1072,14 +1111,26 @@
       }, { passive: false });
       on(slide, 'touchend', function (e) {
         if (e.touches.length < 2) pinch = null;
-        if (e.touches.length === 0) {
-          pan = null;
-          var now = Date.now(), t = e.changedTouches[0];
-          if (now - lastTap < 300) { toggleZoom(t.clientX, t.clientY); lastTap = 0; } else { lastTap = now; }
+        if (e.touches.length !== 0) return;
+        pan = null;
+        var now = Date.now();
+        // Only a quick, still, one-finger touch counts as a tap (not a swipe, pan or pinch)
+        var isTap = tap && tap.ok && now - tap.t < 300;
+        if (!isTap) { lastTap = null; tap = null; return; }
+        if (lastTap && now - lastTap.t < 320 && Math.abs(tap.x - lastTap.x) < 40 && Math.abs(tap.y - lastTap.y) < 40) {
+          e.preventDefault(); // stop the browser's own double-tap / dblclick from undoing it
+          toggleZoom(tap.x, tap.y);
+          lastTouchToggle = now; lastTap = null;
+        } else {
+          lastTap = { x: tap.x, y: tap.y, t: now };
         }
+        tap = null;
+      }, { passive: false });
+      // Mouse: double-click to zoom, drag to move (ignored right after a touch double-tap)
+      on(slide, 'dblclick', function (e) {
+        if (Date.now() - lastTouchToggle < 800) return;
+        toggleZoom(e.clientX, e.clientY);
       });
-      // Mouse: double-click to zoom, drag to move
-      on(slide, 'dblclick', function (e) { toggleZoom(e.clientX, e.clientY); });
       var mouse = null;
       on(slide, 'mousedown', function (e) { if (st.s > 1.01) { mouse = { x: e.clientX - st.x, y: e.clientY - st.y }; e.preventDefault(); } });
       on(slide, 'mousemove', function (e) { if (mouse) { st.x = e.clientX - mouse.x; st.y = e.clientY - mouse.y; clamp(); apply(false); } });

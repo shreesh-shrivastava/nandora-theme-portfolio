@@ -639,3 +639,38 @@ html, body { overflow-x: clip; max-width: 100%; }
 .lightbox.is-zoomed .lightbox__hint { opacity: 0; }
 @media (min-width: 750px) { .reel { flex-basis: 220px; } .stack { width: 340px; } }
 @media (prefers-reduced-motion: reduce) { .stack__card, .reel-bubble { transition: none; } .reel-bubble__ring { animation: none; } }
+
+/* ---------- Ratings & customer reviews ---------- */
+.rating { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
+.rating__stars { --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z'/%3E%3C/svg%3E");
+  width: 80px; height: 15px; flex: 0 0 auto;
+  background: linear-gradient(90deg, var(--rose) var(--pct), var(--line-strong) var(--pct));
+  -webkit-mask: var(--star) left center / 16px 15px repeat-x; mask: var(--star) left center / 16px 15px repeat-x; }
+.rating__value { color: var(--ink); font-weight: 500; }
+.card__info .rating { font-size: 11.5px; margin: 0 0 2px; }
+.card__info .rating__stars { width: 64px; height: 12px; -webkit-mask-size: 12.8px 12px; mask-size: 12.8px 12px; }
+a.rating { text-decoration: none; }
+.reviews { scroll-margin-top: calc(var(--header-h) + 30px); }
+.reviews__gate { margin-bottom: 18px; }
+.reviews__verify, .reviews__verified { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; padding: 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.reviews__verify { background: linear-gradient(135deg, var(--blush), var(--surface)); }
+.reviews__verify .pill, .reviews__verified .pill { grid-column: 1 / -1; justify-self: start; margin-top: 8px; }
+.reviews__badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--rose); color: var(--on-rose); }
+.reviews__badge--soft { background: var(--surface); color: var(--rose); border: 1px solid var(--line-strong); }
+.reviews__badge .icon { width: 20px; height: 20px; }
+.reviews__line { margin: 0; font-size: 15px; }
+.reviews__sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.reviews__note, .reviews__empty { margin: 0; padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--r-md); color: var(--muted); font-size: 13px; text-align: center; }
+@media (min-width: 750px) { .reviews__verify, .reviews__verified { grid-template-columns: auto 1fr auto; } .reviews__verify .pill, .reviews__verified .pill { grid-column: auto; margin-top: 0; } }
+/* Judge.me widget in Nandora colours. Guests use the "Get yourself verified" card above instead of the app's button. */
+.reviews__app .jdgm-widget { font-family: var(--sans); color: var(--ink); }
+.reviews__app .jdgm-star, .rating .jdgm-star { color: var(--rose) !important; }
+.reviews__app .jdgm-rev-widg__title { display: none; }
+.reviews__app .jdgm-rev__title { font-family: var(--serif); font-size: 19px; font-weight: 400; }
+.reviews__app .jdgm-rev { border-color: var(--line) !important; }
+.reviews__app .jdgm-histogram__bar-content { background: var(--rose) !important; }
+.reviews__app .jdgm-histogram__bar { background: var(--petal) !important; }
+.reviews__app .jdgm-rev__pic-img, .reviews__app .jdgm-rev__pic-link img { border-radius: var(--r-sm); }
+.reviews__app .jdgm-write-rev-link, .reviews__app .jdgm-ask-question-btn { border-radius: 999px !important; background: var(--rose) !important; border-color: var(--rose) !important; color: var(--on-rose) !important; }
+.reviews__app.is-guest .jdgm-write-rev-link, .reviews__app.is-guest .jdgm-form-wrapper { display: none !important; }
+.reviews__app .jdgm-verified-badge, .reviews__app .jdgm-rev__buyer-badge { background: var(--rose) !important; color: var(--on-rose) !important; }
