@@ -84,8 +84,8 @@
   },
   "order": [
     "main",
-    "reviews",
     "related",
-    "reels"
+    "reels",
+    "reviews"
   ]
 }
