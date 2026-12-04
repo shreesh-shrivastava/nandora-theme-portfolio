@@ -73,10 +73,18 @@
         "kicker": "Watch & shop",
         "heading": "Nandora in *motion*"
       }
+    },
+    "reviews": {
+      "type": "product-reviews",
+      "settings": {
+        "kicker": "Real reviews",
+        "heading": "Loved by *you*"
+      }
     }
   },
   "order": [
     "main",
+    "reviews",
     "related",
     "reels"
   ]

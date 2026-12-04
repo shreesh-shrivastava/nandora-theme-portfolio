@@ -39,19 +39,32 @@
 
     {%- comment -%} Floating bubble {%- endcomment -%}
     {%- if section.settings.show_bubble and template.name == 'index' -%}
+      {%- capture previews -%}
+        [
+        {%- assign n = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.video != blank -%}
+            {%- capture psrc -%}{% render 'reel-src', video: block.settings.video, max: 360 %}{%- endcapture -%}
+            {%- unless n == 0 -%},{%- endunless -%}
+            {"index": {{ n }}, "src": {{ psrc | json }}, "poster": {{ block.settings.video.preview_image | image_url: width: 160 | json }}}
+            {%- assign n = n | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+        ]
+      {%- endcapture -%}
       {%- for block in section.blocks -%}
         {%- if block.settings.video != blank -%}
           {%- assign v = block.settings.video -%}
-          <div class="reel-bubble" data-reel-bubble data-side="{{ section.settings.bubble_side }}" hidden>
+          <div class="reel-bubble" data-reel-bubble data-side="{{ section.settings.bubble_side }}" data-previews="{{ previews | strip_newlines | escape }}" hidden>
             <button type="button" class="reel-bubble__open" data-bubble-open aria-label="{{ 'sections.reels.bubble_open' | t }}">
               <span class="reel-bubble__ring" aria-hidden="true"></span>
               <video class="reel-bubble__video" muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"
                 poster="{{ v.preview_image | image_url: width: 160 }}"
                 src="{% render 'reel-src', video: v, max: 360 %}"></video>
             </button>
-          </div>
-          <div class="reel-bubble-bin" data-bubble-bin aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            <div class="reel-bubble-bin" data-bubble-bin aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            </div>
           </div>
           {%- break -%}
         {%- endif -%}

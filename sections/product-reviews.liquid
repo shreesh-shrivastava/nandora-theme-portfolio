@@ -1,0 +1,72 @@
+{%- comment -%}
+  Customer reviews, Nandora style. The reviews themselves (stars, text, photos) come from a
+  review app such as Judge.me: add its "Review widget" app block inside this section.
+  Only signed-in customers can write a review; guests are asked to sign in ("get verified").
+{%- endcomment -%}
+{%- liquid
+  assign has_app = false
+  for block in section.blocks
+    if block.type == '@app'
+      assign has_app = true
+    endif
+  endfor
+  assign reviewer = customer.first_name | default: customer.name | default: ''
+  assign login_url = routes.account_login_url | append: '?return_url=' | append: request.path | append: '%23Reviews'
+-%}
+<section class="sec reviews reveal" id="Reviews" data-reviews>
+  <div class="sec-head">
+    <div>
+      {%- if section.settings.kicker != blank -%}<p class="kicker">{% render 'sprig' %}{{ section.settings.kicker | escape }}</p>{%- endif -%}
+      <h2 class="h2">{% render 'heading', text: section.settings.heading %}</h2>
+    </div>
+  </div>
+
+  <div class="reviews__gate">
+    {%- if customer -%}
+      <div class="reviews__verified">
+        <span class="reviews__badge">{% render 'icon', name: 'check' %}</span>
+        <div>
+          <p class="reviews__line"><strong>{{ 'products.reviews.signed_in' | t: name: reviewer }}</strong></p>
+          <p class="reviews__sub">{{ 'products.reviews.signed_in_sub' | t }}</p>
+        </div>
+        <button type="button" class="pill pill--rose pill--small" data-write-review>{{ 'products.reviews.write' | t }}</button>
+      </div>
+    {%- elsif shop.customer_accounts_enabled -%}
+      <div class="reviews__verify">
+        <span class="reviews__badge reviews__badge--soft">{% render 'icon', name: 'lock' %}</span>
+        <div>
+          <p class="reviews__line"><strong>{{ 'products.reviews.verify_title' | t }}</strong></p>
+          <p class="reviews__sub">{{ 'products.reviews.verify_sub' | t }}</p>
+        </div>
+        <a class="pill pill--rose pill--small" href="{{ login_url }}">{{ 'products.reviews.sign_in' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="reviews__app{% unless customer %} is-guest{% endunless %}">
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
+    {%- endfor -%}
+    {%- unless has_app -%}
+      {%- if request.design_mode -%}
+        <p class="reviews__note">{{ 'products.reviews.setup_note' | t }}</p>
+      {%- else -%}
+        <p class="reviews__empty">{{ 'products.reviews.empty' | t }}</p>
+      {%- endif -%}
+    {%- endunless -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer reviews",
+  "class": "section-reviews",
+  "settings": [
+    { "type": "paragraph", "content": "Install the free Judge.me app, then add its 'Review widget' block here (Add block → Apps). In Judge.me → Settings → Collection flow, choose 'Customers who signed-in to their Customer Account in Shopify'." },
+    { "type": "text", "id": "kicker", "label": "Small text", "default": "Real reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by *you*" }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Customer reviews" }]
+}
+{% endschema %}

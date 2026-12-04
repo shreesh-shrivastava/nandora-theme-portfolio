@@ -123,6 +123,17 @@
       },
       "filter": "Filter",
       "collection": "Collection"
+    },
+    "reviews": {
+      "stars_label": "Rated {{ rating }} out of {{ max }}",
+      "write": "Write a review",
+      "signed_in": "Hi {{ name }}, you're verified",
+      "signed_in_sub": "Share how it fits and feels. You can add photos too.",
+      "verify_title": "Get yourself verified",
+      "verify_sub": "Sign in to write a review. Only signed-in customers can review, so every review here is real.",
+      "sign_in": "Sign in",
+      "empty": "No reviews yet.",
+      "setup_note": "Install the Judge.me app, then click 'Add block' in this section and choose its Review widget."
     }
   },
   "customer": {
