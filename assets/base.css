@@ -674,3 +674,28 @@ a.rating { text-decoration: none; }
 .reviews__app .jdgm-write-rev-link, .reviews__app .jdgm-ask-question-btn { border-radius: 999px !important; background: var(--rose) !important; border-color: var(--rose) !important; color: var(--on-rose) !important; }
 .reviews__app.is-guest .jdgm-write-rev-link, .reviews__app.is-guest .jdgm-form-wrapper { display: none !important; }
 .reviews__app .jdgm-verified-badge, .reviews__app .jdgm-rev__buyer-badge { background: var(--rose) !important; color: var(--on-rose) !important; }
+/* Review box: guests see a form that asks them to sign in; signed-in customers get Judge.me's form already open */
+.rcompose { position: relative; margin-bottom: 20px; padding: 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.rcompose--guest { cursor: pointer; display: grid; gap: 10px; overflow: hidden; }
+.rcompose__label { margin: 0; font-family: var(--serif); font-size: 21px; }
+.rcompose__stars { font-size: 24px; letter-spacing: 4px; color: var(--line-strong); line-height: 1; }
+.rcompose__box { display: block; min-height: 110px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--muted); font-size: 14px; }
+.rcompose__photos { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 8px 14px; border-radius: 999px; border: 1px dashed var(--line-strong); color: var(--rose); font-size: 13px; }
+.rcompose__photos .icon { width: 16px; height: 16px; }
+.rcompose__ask { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px; text-align: center; background: rgba(255, 251, 246, .96); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease, visibility 0s .25s; }
+.rcompose__ask .pill { margin-top: 8px; }
+.rcompose--guest.is-asking .rcompose__ask { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .25s ease; }
+.rcompose__hello { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 14px; color: var(--ink); }
+.rcompose__tick { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--rose); color: var(--on-rose); }
+.rcompose__tick .icon { width: 15px; height: 15px; }
+.rcompose__loading { margin: 0; color: var(--muted); font-size: 13px; }
+/* Judge.me's form, restyled and always open inside the box */
+.rcompose__slot .jdgm-form-wrapper, .rcompose__slot .jdgm-form { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.rcompose__slot .jdgm-form__title, .rcompose__slot .jdgm-cancel-rev, .rcompose__slot .jdgm-form__cancel, .rcompose__slot .jdgm-write-rev-link { display: none !important; }
+.rcompose__slot input[type="text"], .rcompose__slot input[type="email"], .rcompose__slot textarea { width: 100%; border-radius: 12px !important; border: 1px solid var(--line-strong) !important; background: #fff !important; padding: 12px 14px !important; font: inherit; color: var(--ink); }
+.rcompose__slot textarea { min-height: 120px; }
+.rcompose__slot label, .rcompose__slot .jdgm-form__fieldset > label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.rcompose__slot .jdgm-star { color: var(--rose) !important; font-size: 24px !important; }
+.rcompose__slot .jdgm-submit-rev, .rcompose__slot button[type="submit"], .rcompose__slot input[type="submit"] { border-radius: 999px !important; background: var(--rose) !important; border-color: var(--rose) !important; color: var(--on-rose) !important; padding: 12px 22px !important; letter-spacing: .12em; text-transform: uppercase; }
+.rcompose__slot .jdgm-picture-fieldset, .rcompose__slot .jdgm-form__picture-fieldset { border-radius: 12px; }
+.reviews__app .jdgm-write-rev-link, .reviews__app .jdgm-form-wrapper { display: none !important; }

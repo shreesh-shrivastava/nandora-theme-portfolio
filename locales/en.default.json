@@ -127,17 +127,18 @@
     "reviews": {
       "stars_label": "Rated {{ rating }} out of {{ max }}",
       "write": "Write a review",
-      "signed_in": "Hi {{ name }}, you're verified",
-      "signed_in_sub": "Share how it fits and feels. You can add photos too.",
-      "verify_title": "Get yourself verified",
-      "verify_sub": "Sign in to write a review. Only signed-in customers can review, so every review here is real.",
+      "signed_in": "Hi {{ name }}, you're verified. Tell us how it fits and feels.",
+      "verify_title": "Sign in to verify yourself",
+      "verify_sub": "Only signed-in customers can write reviews, so every review here is real.",
       "sign_in": "Sign in",
       "empty": "No reviews yet.",
-      "setup_note": "Install the Judge.me app, then click 'Add block' in this section and choose its Review widget.",
       "count": {
         "one": "({{ count }} review)",
         "other": "({{ count }} reviews)"
-      }
+      },
+      "placeholder": "Tap to write your review…",
+      "add_photos": "Add photos",
+      "loading": "Loading the review form…"
     }
   },
   "customer": {

@@ -881,23 +881,27 @@
 
     b.classList.add('is-dragging'); b.hidden = false; settle(); void b.offsetWidth; b.classList.remove('is-dragging');
     on(window, 'resize', settle);
-    // Cycle through every reel: a few seconds of each, then the next one
+    // Play every reel in full, one after another, in a new random order on each visit
     var list = [];
     try { list = JSON.parse(b.getAttribute('data-previews') || '[]'); } catch (e) { list = []; }
-    var at = 0, PREVIEW_MS = 4500, swapTimer = null;
-    function nextPreview() {
-      clearTimeout(swapTimer);
-      if (list.length < 2 || video.paused && document.hidden) return;
-      at = (at + 1) % list.length;
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    var at = 0;
+    function showPreview(k) {
+      at = k;
       video.poster = list[at].poster || '';
       video.src = list[at].src;
+    }
+    function nextPreview() {
+      if (list.length < 2) return;
+      showPreview((at + 1) % list.length);
       quietPlay(video);
     }
     if (list.length > 1) {
       video.loop = false;
       video.removeAttribute('loop');
-      on(video, 'playing', function () { clearTimeout(swapTimer); swapTimer = setTimeout(nextPreview, PREVIEW_MS); });
-      on(video, 'pause', function () { clearTimeout(swapTimer); });
+      showPreview(0);
       on(video, 'ended', nextPreview);
       on(video, 'error', function () { setTimeout(nextPreview, 600); });
     }
@@ -1036,16 +1040,46 @@
     glideTo(target, 900);
   });
 
-  /* ---------------- Reviews: our "Write a review" opens the review app's form ---------------- */
+  /* ---------------- Reviews: guest box asks to sign in; signed-in box holds the open form ---------------- */
   on(document, 'click', function (e) {
-    var w = e.target.closest('[data-write-review]'); if (!w) return;
-    e.preventDefault();
-    var box = w.closest('[data-reviews]');
-    var appBtn = box && $('.jdgm-write-rev-link, [data-write-review-app]', box);
-    if (appBtn) appBtn.click();
-    var form = box && $('.jdgm-form-wrapper, .jdgm-form', box);
-    (form || $('.reviews__app', box) || box).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    var g = e.target.closest('[data-review-guest]');
+    if (!g || e.target.closest('a')) return;
+    g.classList.add('is-asking');
   });
+  on(document, 'keydown', function (e) {
+    var g = e.target.closest && e.target.closest('[data-review-guest]');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.classList.add('is-asking'); }
+  });
+
+  // Judge.me draws its widget after the page loads. Once it does, open its review form
+  // and move it into our box so signed-in customers can start typing straight away.
+  function mountReviewForm(sec) {
+    var slot = $('[data-review-slot]', sec), app = $('[data-review-app]', sec);
+    if (!slot || !app || slot.__mounted) return;
+    var tries = 0, lastClick = 0;
+    function attempt() {
+      var form = $('.jdgm-form-wrapper', app) || $('.jdgm-form', app);
+      if (form) {
+        slot.innerHTML = '';
+        slot.appendChild(form);
+        form.style.display = 'block';
+        slot.__mounted = true;
+        return true;
+      }
+      var btn = $('.jdgm-write-rev-link', app);
+      if (btn && Date.now() - lastClick > 1500) { lastClick = Date.now(); btn.click(); }
+      return false;
+    }
+    if (attempt()) return;
+    var mo = new MutationObserver(function () { if (attempt()) mo.disconnect(); });
+    mo.observe(app, { childList: true, subtree: true });
+    var t = setInterval(function () {
+      tries++;
+      if (slot.__mounted || attempt()) { clearInterval(t); mo.disconnect(); return; }
+      if (tries > 30) { clearInterval(t); mo.disconnect(); slot.closest('[data-review-compose]').hidden = true; }
+    }, 500);
+  }
+  $$('[data-reviews]').forEach(mountReviewForm);
 
   /* ---------------- Product photo viewer: tap to open, pinch / double-tap to zoom ---------------- */
   function initLightbox(section) {
@@ -1173,6 +1207,7 @@
   on(document, 'shopify:section:load', function (e) {
     var root = e.target || document;
     bindSlides(root); syncHearts(root); revealAll(root); initStacks(root);
+    $$('[data-reviews]', root).forEach(mountReviewForm);
     var newHub = $('[data-reels-hub]', root);
     if (newHub) initReelHub(newHub); else buildRows(root);
     $$('.reveal', root).forEach(function (r) { r.classList.add('in'); });

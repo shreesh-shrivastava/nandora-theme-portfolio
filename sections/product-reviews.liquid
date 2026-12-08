@@ -21,38 +21,41 @@
     </div>
   </div>
 
-  <div class="reviews__gate">
+  {%- if has_app -%}
     {%- if customer -%}
-      <div class="reviews__verified">
-        <span class="reviews__badge">{% render 'icon', name: 'check' %}</span>
-        <div>
-          <p class="reviews__line"><strong>{{ 'products.reviews.signed_in' | t: name: reviewer }}</strong></p>
-          <p class="reviews__sub">{{ 'products.reviews.signed_in_sub' | t }}</p>
+      {%- comment -%} Signed in: the review form is already open, ready to type {%- endcomment -%}
+      <div class="rcompose rcompose--live" data-review-compose>
+        <p class="rcompose__hello">
+          <span class="rcompose__tick">{% render 'icon', name: 'check' %}</span>
+          {{ 'products.reviews.signed_in' | t: name: reviewer }}
+        </p>
+        <div class="rcompose__slot" data-review-slot>
+          <p class="rcompose__loading">{{ 'products.reviews.loading' | t }}</p>
         </div>
-        <button type="button" class="pill pill--rose pill--small" data-write-review>{{ 'products.reviews.write' | t }}</button>
       </div>
     {%- elsif shop.customer_accounts_enabled -%}
-      <div class="reviews__verify">
-        <span class="reviews__badge reviews__badge--soft">{% render 'icon', name: 'lock' %}</span>
-        <div>
+      {%- comment -%} Guest: looks like the form; tapping it asks them to sign in {%- endcomment -%}
+      <div class="rcompose rcompose--guest" data-review-guest tabindex="0" role="button" aria-label="{{ 'products.reviews.write' | t }}">
+        <p class="rcompose__label">{{ 'products.reviews.write' | t }}</p>
+        <span class="rcompose__stars" aria-hidden="true">★★★★★</span>
+        <span class="rcompose__box">{{ 'products.reviews.placeholder' | t }}</span>
+        <span class="rcompose__photos">{% render 'icon', name: 'plus' %} {{ 'products.reviews.add_photos' | t }}</span>
+        <div class="rcompose__ask" data-review-ask>
+          <span class="reviews__badge reviews__badge--soft">{% render 'icon', name: 'lock' %}</span>
           <p class="reviews__line"><strong>{{ 'products.reviews.verify_title' | t }}</strong></p>
           <p class="reviews__sub">{{ 'products.reviews.verify_sub' | t }}</p>
+          <a class="pill pill--rose pill--small" href="{{ login_url }}">{{ 'products.reviews.sign_in' | t }}</a>
         </div>
-        <a class="pill pill--rose pill--small" href="{{ login_url }}">{{ 'products.reviews.sign_in' | t }}</a>
       </div>
     {%- endif -%}
-  </div>
+  {%- endif -%}
 
-  <div class="reviews__app{% unless customer %} is-guest{% endunless %}">
+  <div class="reviews__app{% unless customer %} is-guest{% endunless %}" data-review-app>
     {%- for block in section.blocks -%}
       {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
     {%- endfor -%}
     {%- unless has_app -%}
-      {%- if request.design_mode -%}
-        <p class="reviews__note">{{ 'products.reviews.setup_note' | t }}</p>
-      {%- else -%}
-        <p class="reviews__empty">{{ 'products.reviews.empty' | t }}</p>
-      {%- endif -%}
+      <p class="reviews__empty">{{ 'products.reviews.empty' | t }}</p>
     {%- endunless -%}
   </div>
 </section>
@@ -62,8 +65,8 @@
   "name": "Customer reviews",
   "class": "section-reviews",
   "settings": [
-    { "type": "paragraph", "content": "Install the free Judge.me app, then add its 'Review widget' block here (Add block → Apps). In Judge.me → Settings → Collection flow, choose 'Customers who signed-in to their Customer Account in Shopify'." },
-    { "type": "text", "id": "kicker", "label": "Small text", "default": "Real reviews" },
+    { "type": "paragraph", "content": "Reviews are stored by the Judge.me app. Add its Review widget here with Add block → Apps." },
+    { "type": "text", "id": "kicker", "label": "Small text", "default": "Reviews" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by *you*" }
   ],
   "blocks": [{ "type": "@app" }],

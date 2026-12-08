@@ -77,7 +77,7 @@
     "reviews": {
       "type": "product-reviews",
       "settings": {
-        "kicker": "Real reviews",
+        "kicker": "Reviews",
         "heading": "Loved by *you*"
       }
     }
