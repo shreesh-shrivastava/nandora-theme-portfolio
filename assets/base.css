@@ -720,16 +720,9 @@ a.rating { text-decoration: none; }
 .rcompose__slot .jdgm-picture-fieldset, .rcompose__slot .jdgm-form__picture-fieldset { border-radius: 12px; }
 .reviews__app .jdgm-write-rev-link { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
 
-/* Descriptions pasted as tables: stack rows so they always fit the phone screen */
+/* Descriptions pasted as tables: show them like normal description text, so every product looks the same */
 .rte colgroup, .rte col { display: none !important; }
-@media (max-width: 749px) {
-  .rte table, .rte tbody, .rte thead, .rte tr, .rte th, .rte td { display: block !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; }
-  .rte table { border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden; }
-  .rte tr { border-bottom: 1px solid var(--line); }
-  .rte tr:last-child { border-bottom: 0; }
-  .rte th, .rte td { border: 0 !important; padding: 8px 12px !important; white-space: normal !important; }
-  .rte td:empty, .rte tr:empty { display: none !important; }
-}
-.rte td, .rte th, .rte td *, .rte th * { font-weight: inherit; }
-.rte td strong, .rte td b { font-weight: 600; }
-.acc .rte td, .acc .rte th { color: var(--ink); font-size: 14px; }
+.rte table, .rte tbody, .rte thead, .rte tr, .rte th, .rte td { display: block !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; box-sizing: border-box; border: 0 !important; background: none !important; }
+.rte th, .rte td { padding: 0 !important; margin: 0 0 6px !important; white-space: normal !important; text-align: left !important; }
+.rte td:empty, .rte tr:empty { display: none !important; }
+.rte td, .rte th, .rte td *, .rte th * { font-weight: inherit !important; font-size: inherit !important; color: inherit !important; font-family: inherit !important; }
