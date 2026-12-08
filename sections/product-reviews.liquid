@@ -23,15 +23,15 @@
 
   {%- if has_app -%}
     {%- if customer -%}
-      {%- comment -%} Signed in: the review form is already open, ready to type {%- endcomment -%}
-      <div class="rcompose rcompose--live" data-review-compose>
+      {%- comment -%} Signed in: tapping the box opens the review form (stars, text, photos) {%- endcomment -%}
+      <div class="rcompose rcompose--guest rcompose--member" data-review-open tabindex="0" role="button" aria-label="{{ 'products.reviews.write' | t }}">
         <p class="rcompose__hello">
           <span class="rcompose__tick">{% render 'icon', name: 'check' %}</span>
           {{ 'products.reviews.signed_in' | t: name: reviewer }}
         </p>
-        <div class="rcompose__slot" data-review-slot>
-          <p class="rcompose__loading">{{ 'products.reviews.loading' | t }}</p>
-        </div>
+        <span class="rcompose__stars" aria-hidden="true">★★★★★</span>
+        <span class="rcompose__box">{{ 'products.reviews.placeholder' | t }}</span>
+        <span class="rcompose__photos">{% render 'icon', name: 'plus' %} {{ 'products.reviews.add_photos' | t }}</span>
       </div>
     {%- elsif shop.customer_accounts_enabled -%}
       {%- comment -%} Guest: looks like the form; tapping it asks them to sign in {%- endcomment -%}
@@ -48,6 +48,24 @@
         </div>
       </div>
     {%- endif -%}
+  {%- endif -%}
+
+  {%- liquid
+    assign r = product.metafields.reviews.rating.value
+    assign n = product.metafields.reviews.rating_count.value | default: 0
+  -%}
+  {%- if r != blank and n > 0 -%}
+    {%- liquid
+      assign max = r.scale_max | default: 5
+      assign pct = r.rating | times: 100.0 | divided_by: max | round: 1
+    -%}
+    <div class="rsummary">
+      <p class="rsummary__num">{{ r.rating | round: 1 }}</p>
+      <div>
+        <span class="rating__stars rsummary__stars" style="--pct: {{ pct }}%" role="img" aria-label="{{ 'products.reviews.stars_label' | t: rating: r.rating, max: max }}"></span>
+        <p class="rsummary__count">{{ 'products.reviews.based_on' | t: count: n }}</p>
+      </div>
+    </div>
   {%- endif -%}
 
   <div class="reviews__app{% unless customer %} is-guest{% endunless %}" data-review-app>

@@ -138,7 +138,10 @@
       },
       "placeholder": "Tap to write your review…",
       "add_photos": "Add photos",
-      "loading": "Loading the review form…"
+      "based_on": {
+        "one": "Based on {{ count }} review",
+        "other": "Based on {{ count }} reviews"
+      }
     }
   },
   "customer": {

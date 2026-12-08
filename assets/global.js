@@ -1051,35 +1051,21 @@
     if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.classList.add('is-asking'); }
   });
 
-  // Judge.me draws its widget after the page loads. Once it does, open its review form
-  // and move it into our box so signed-in customers can start typing straight away.
-  function mountReviewForm(sec) {
-    var slot = $('[data-review-slot]', sec), app = $('[data-review-app]', sec);
-    if (!slot || !app || slot.__mounted) return;
-    var tries = 0, lastClick = 0;
-    function attempt() {
-      var form = $('.jdgm-form-wrapper', app) || $('.jdgm-form', app);
-      if (form) {
-        slot.innerHTML = '';
-        slot.appendChild(form);
-        form.style.display = 'block';
-        slot.__mounted = true;
-        return true;
-      }
-      var btn = $('.jdgm-write-rev-link', app);
-      if (btn && Date.now() - lastClick > 1500) { lastClick = Date.now(); btn.click(); }
-      return false;
-    }
-    if (attempt()) return;
-    var mo = new MutationObserver(function () { if (attempt()) mo.disconnect(); });
-    mo.observe(app, { childList: true, subtree: true });
-    var t = setInterval(function () {
-      tries++;
-      if (slot.__mounted || attempt()) { clearInterval(t); mo.disconnect(); return; }
-      if (tries > 30) { clearInterval(t); mo.disconnect(); slot.closest('[data-review-compose]').hidden = true; }
-    }, 500);
+  // Signed in: tapping our box opens the review app's form (Judge.me shows it as a popup)
+  function openReviewForm(box) {
+    var sec = box.closest('[data-reviews]');
+    var btn = sec && ($('.jdgm-write-rev-link', sec) || $('[class*="write-rev"], [class*="write-review"]', $('[data-review-app]', sec) || sec));
+    if (btn) { btn.click(); return; }
+    var app = sec && $('[data-review-app]', sec);
+    if (app) app.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
-  $$('[data-reviews]').forEach(mountReviewForm);
+  on(document, 'click', function (e) {
+    var box = e.target.closest('[data-review-open]'); if (box) { e.preventDefault(); openReviewForm(box); }
+  });
+  on(document, 'keydown', function (e) {
+    var box = e.target.closest && e.target.closest('[data-review-open]');
+    if (box && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openReviewForm(box); }
+  });
 
   /* ---------------- Product photo viewer: tap to open, pinch / double-tap to zoom ---------------- */
   function initLightbox(section) {
@@ -1207,7 +1193,6 @@
   on(document, 'shopify:section:load', function (e) {
     var root = e.target || document;
     bindSlides(root); syncHearts(root); revealAll(root); initStacks(root);
-    $$('[data-reviews]', root).forEach(mountReviewForm);
     var newHub = $('[data-reels-hub]', root);
     if (newHub) initReelHub(newHub); else buildRows(root);
     $$('.reveal', root).forEach(function (r) { r.classList.add('in'); });
